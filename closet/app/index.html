@@ -1,0 +1,2023 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex"><style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}img{max-width:100%}[hidden]{display:none!important}</style></head><body>
+<title>COLOR MUSE 衣橱</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* 布局：手机单栏。Stella：客人列表 → 客人衣橱；客人：专属链接直接进自己的衣橱。图片贴边 1px 白缝，无圆角无阴影。 */
+:root{
+  --bg:#FCFCFB; --fg:#303039; --muted:#6D6D75; --line:#E4E1E2;
+  --tint:#F0EEF1; --photo:#EDEDED; --on-dark:#FCFCFB; --danger:#9A4A55; --want:#B9959A; --alert:#B42318;
+  --sans:-apple-system,"PingFang SC","Helvetica Neue","Hiragino Sans GB",Arial,sans-serif;
+  --serif:Georgia,"Times New Roman",serif;
+  color-scheme:light;
+}
+html,body{height:100%}
+body{background:var(--bg);color:var(--fg);font-family:var(--sans);font-size:15px;line-height:1.5;-webkit-font-smoothing:antialiased}
+*{box-sizing:border-box}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid var(--fg);outline-offset:2px}
+.app{max-width:520px;margin:0 auto;min-height:100%;padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
+.gut{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.label{font-size:12px;letter-spacing:1.5px;color:var(--muted);text-transform:uppercase}
+
+/* 顶栏 */
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
+.bar{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);height:48px;display:grid;grid-template-columns:92px 1fr 92px;align-items:center;border-bottom:1px solid var(--line)}
+.bar h1{margin:0;font-size:16px;font-weight:500;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.back{height:48px;display:flex;align-items:center;padding-left:max(14px,env(safe-area-inset-left,0px));font-size:24px;line-height:1}
+/* 顾客衣橱左上角「‹ 主页」：回 colormuseinc.com 首页（干货分享），那里每件单品下面能「加入电子衣橱」（Stella 12-02） */
+.home-link{gap:4px;color:var(--fg);text-decoration:none}
+.home-link span{font-size:14px}
+.bar .right{justify-self:end;padding-right:max(16px,env(safe-area-inset-right,0px));font-size:14px;color:var(--muted)}
+.demo-band{background:var(--tint);font-size:12px;color:var(--muted);padding-block:7px;display:flex;justify-content:space-between;gap:10px;align-items:center}
+.demo-band button{text-decoration:underline;text-underline-offset:3px;color:var(--fg);white-space:nowrap}
+
+/* 登录页 / 首页抬头 */
+.brand{padding-block:56px 28px;text-align:center}
+.brand .logo{font-family:var(--serif);font-size:30px;letter-spacing:-.5px}
+.brand .sub{font-size:11px;letter-spacing:2px;color:var(--muted);text-transform:uppercase;margin-top:2px}
+.brand.small{padding-block:26px 16px}
+.brand.small .logo{font-size:24px}
+.login{display:grid;gap:22px;padding-block:8px 24px}
+.login p{margin:0;font-size:13px;color:var(--muted);text-align:center;line-height:1.7}
+
+/* 客人列表 */
+.clients{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
+.clients li{border-bottom:1px solid var(--line)}
+.client{width:100%;display:grid;grid-template-columns:56px 1fr auto;gap:14px;align-items:center;padding-block:12px;text-align:left}
+.thumb{width:56px;height:70px;background:var(--photo);overflow:hidden}
+.thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.client .name{font-size:16px;font-weight:500}
+.client .meta{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+.chev{color:var(--muted);font-size:18px}
+/* 商品库入口（Stella 首页客人列表上面） */
+.lib-list{margin-bottom:22px}
+.lib-for{background:var(--tint);font-size:13px;padding-block:8px;text-align:center}
+.empty{padding-block:40px;text-align:center;color:var(--muted);font-size:14px;line-height:1.7}
+
+/* 分页标签 */
+.tabs{display:flex;gap:32px;justify-content:center;border-bottom:1px solid var(--line);position:sticky;top:calc(48px + env(safe-area-inset-top,0px));background:var(--bg);z-index:4}
+.tabs button{padding:12px 2px 10px;font-size:14px;color:var(--muted);border-bottom:2px solid transparent;font-variant-numeric:tabular-nums}
+.tabs.lib-src{gap:20px;justify-content:safe center;overflow-x:auto;scrollbar-width:none;padding:0 16px}
+.tabs.lib-src button{white-space:nowrap;flex:none}
+.tabs button.zero{opacity:.5}
+.lib-h{font-size:12px;font-weight:500;color:var(--muted);letter-spacing:.04em;padding:12px 10px 6px;margin:0}
+.tile .pr{position:absolute;left:0;bottom:0;background:rgba(252,252,251,.92);color:#2b2a28;font-size:12px;font-weight:500;padding:2px 6px;font-variant-numeric:tabular-nums;max-width:calc(100% - 52px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tile .pr s{font-weight:400;color:#77736c;margin-left:5px;font-size:11px}
+.tile .ck{position:absolute;right:6px;top:6px;width:24px;height:24px;border-radius:50%;border:1.5px solid #fff;background:rgba(0,0,0,.25);color:#fff;font-size:14px;line-height:21px;text-align:center}
+.tile.sel .ck{background:var(--fg);border-color:var(--fg)}
+.tile .szs{position:absolute;left:0;bottom:21px;background:rgba(252,252,251,.92);color:#2b2a28;font-size:11px;padding:1px 6px;max-width:calc(100% - 6px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:.3px}
+.tile.has-tag .pr{bottom:19px}.tile.has-tag .szs{bottom:40px}
+.tile .off{position:absolute;right:0;bottom:0;background:#9b3434;color:#fff;font-size:11px;padding:2px 6px;font-variant-numeric:tabular-nums}
+.tabs button[aria-selected="true"]{color:var(--fg);font-weight:500;border-bottom-color:var(--fg)}
+
+
+/* 单品页：左边一列类别，右边两列衣服 */
+.split{display:grid;grid-template-columns:76px 1fr;align-items:start}
+.side{position:sticky;top:calc(102px + env(safe-area-inset-top,0px));max-height:calc(100vh - 102px - 84px);overflow-y:auto;background:var(--tint);display:flex;flex-direction:column}
+.side button{padding:13px 6px 13px 12px;text-align:left;font-size:14px;color:var(--muted);border-left:2px solid transparent;display:flex;flex-direction:column}
+.side button span{font-size:11px;font-variant-numeric:tabular-nums}
+.side button[aria-pressed="true"]{background:var(--bg);color:var(--fg);font-weight:500;border-left-color:var(--fg)}
+.side button.zero{opacity:.5}
+.side.pick{top:calc(49px + env(safe-area-inset-top,0px));max-height:calc(100vh - 49px - 84px)}
+.pills.subcats{padding:10px 10px 12px;gap:6px}
+.pills.subcats .pill{font-size:13px;padding:6px 10px}
+.pick-h{padding:14px 10px 6px;font-size:12px;color:var(--muted);letter-spacing:.5px}
+.main{min-width:0}
+/* 选择用的小按钮 */
+.pills{display:flex;flex-wrap:wrap;gap:8px}
+.pill{border:1px solid var(--line);padding:6px 12px;font-size:13px;white-space:nowrap;color:var(--fg);background:var(--bg)}
+.pill span{color:var(--muted);font-variant-numeric:tabular-nums}
+.pill[aria-pressed="true"]{background:var(--fg);color:var(--on-dark);border-color:var(--fg)}
+.pill[aria-pressed="true"] span{color:var(--on-dark);opacity:.7}
+
+/* 网格 */
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1px}
+.grid.two{grid-template-columns:repeat(2,1fr)}
+.tile{position:relative;aspect-ratio:4/5;max-width:100%;background:var(--photo);overflow:hidden;display:block;width:100%}
+.tile .ai-wait{position:absolute;left:0;right:0;bottom:0;padding:6px 7px 7px;font-size:11px;text-align:center;color:var(--ink);background:rgba(255,255,255,.92)}
+.ai-wait em,.ai-note em,.ai-strip em,.ai-pill em{font-style:normal;font-variant-numeric:tabular-nums}
+.ai-p{display:block}
+.ai-note .ai-p,.ai-strip .ai-p,.ai-pill .ai-p{margin-top:5px}
+.ai-note .ai-p em,.ai-strip .ai-p em{color:var(--ink)}
+.ai-bar{display:block;height:3px;background:rgba(0,0,0,.1);margin-top:5px;overflow:hidden}
+.ai-bar i{display:block;height:100%;background:var(--ink);transition:width 1s linear}
+.ai-strip{background:var(--tint);padding:12px;margin:0 0 12px;font-size:13px;color:var(--muted);display:grid;gap:10px;line-height:1.5}
+.ai-strip b{color:var(--ink);font-weight:500;font-size:14px}
+.ai-strip button{display:grid;grid-template-columns:44px 1fr;gap:10px;align-items:center;text-align:left;color:var(--ink);font-size:13px;background:none;border:0;padding:0}
+.ai-strip button img,.ai-strip button .ph{width:44px;height:55px;object-fit:cover;background:var(--photo);display:block}
+.ai-pill{position:fixed;right:calc(10px + env(safe-area-inset-right,0px));top:calc(56px + env(safe-area-inset-top,0px));z-index:7;background:var(--fg);color:var(--on-dark);font-size:12px;padding:7px 12px 8px;min-width:150px;text-align:left;border:0;box-shadow:0 2px 10px rgba(0,0,0,.15)}
+.ai-pill .ai-bar{background:rgba(255,255,255,.25)}
+.ai-pill .ai-bar i{background:var(--on-dark)}
+.ai-note{font-size:13px;color:var(--muted);background:var(--tint);padding:8px 10px}
+.tile img{width:100%;height:100%;object-fit:cover;display:block}
+.num{position:absolute;left:0;top:0;background:rgba(252,252,251,.92);font-size:12px;font-weight:500;padding:2px 6px;font-variant-numeric:tabular-nums;letter-spacing:.5px;max-width:calc(100% - 6px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.num i{font-style:normal;font-weight:400;letter-spacing:0;margin-left:6px}
+.tile.sel::after{content:"";position:absolute;inset:0;box-shadow:inset 0 0 0 3px var(--fg)}
+.order{position:absolute;right:6px;top:6px;width:24px;height:24px;border-radius:50%;background:var(--fg);color:var(--on-dark);font-size:12px;display:flex;align-items:center;justify-content:center;font-variant-numeric:tabular-nums}
+.look-cap{padding-block:8px 14px;font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums;letter-spacing:.5px}
+.row .days{display:block;text-align:right;font-size:12px;color:var(--muted)}
+.look-cap b{font-weight:500;color:var(--fg);letter-spacing:0}
+.item-looks{border-top:1px solid var(--line);margin-top:28px}
+.item-looks summary{list-style:none;display:flex;justify-content:space-between;align-items:center;padding-block:16px;font-size:15px;cursor:pointer}
+.item-looks summary::-webkit-details-marker{display:none}
+.item-looks summary span:last-child{color:var(--muted);font-size:13px}
+.item-looks summary span:last-child::after{content:" ›";display:inline-block;margin-left:4px;transition:transform .2s}
+.item-looks[open] summary span:last-child::after{transform:rotate(90deg)}
+.pills.scenes{padding-block:12px}
+.pills.sub{margin-top:10px;padding-left:12px;border-left:2px solid var(--line)}
+/* 穿搭列表：一套一行（单栏），这套的单品横着排开，一行三张，多了左右滑（Stella 2026-12-01：两栏太窄） */
+.looks{display:flex;flex-direction:column}
+.look-card{display:block;width:100%;text-align:left;border-bottom:1px solid var(--line);padding-bottom:4px}
+.look-card .look-cap{padding-block:12px 8px}
+.look-row{display:flex;gap:1px;overflow-x:auto;scrollbar-width:none}
+.look-row::-webkit-scrollbar{display:none}
+.look-row>.tile{flex:0 0 calc((100% - 2px)/3)}
+.look-row .num{font-size:11px;padding:1px 5px}
+.look-row .num i{display:none}
+.look-row .tile.rec img{inset:3px;width:calc(100% - 6px);height:calc(100% - 6px)}
+
+/* 详情：多张图左右滑 */
+.car-wrap{position:relative}
+.car{display:flex;gap:1px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;background:var(--bg)}
+.car::-webkit-scrollbar{display:none}
+.slide{flex:0 0 100%;scroll-snap-align:start;height:min(62vh,125vw);background:var(--photo)}
+.slide img{width:100%;height:100%;object-fit:contain;display:block;cursor:zoom-in}
+/* 点详情图全屏看：左右滑换图，双指 / 双击 / 滚轮放大，放大后单指拖动 */
+.zoom,.crop{position:fixed;inset:0;z-index:30;background:#141416;color:#fff}
+.zoom-car{display:flex;width:100%;height:100%;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
+.zoom-car::-webkit-scrollbar{display:none}
+.zoom-slide{flex:0 0 100%;height:100%;scroll-snap-align:start;overflow:hidden;display:flex;align-items:center;justify-content:center}
+.zoom-slide img{width:100%;height:100%;object-fit:contain;transform-origin:center;touch-action:pan-x;user-select:none;-webkit-user-select:none;-webkit-user-drag:none}
+.zoom-x{position:absolute;top:calc(8px + env(safe-area-inset-top,0px));right:8px;width:44px;height:44px;font-size:26px;line-height:1;color:#fff;background:rgba(0,0,0,.4)}
+.zoom-n{position:absolute;left:0;right:0;bottom:calc(14px + env(safe-area-inset-bottom,0px));text-align:center;color:#c9c8cc;font-size:12px;pointer-events:none;font-variant-numeric:tabular-nums}
+/* 裁剪：拖框移动，拖四个角改大小 */
+.crop{display:flex;flex-direction:column}
+.crop-stage{position:relative;flex:1;min-height:0;overflow:hidden;touch-action:none;margin:calc(12px + env(safe-area-inset-top,0px)) 12px 0}
+.crop-stage img{position:absolute;user-select:none;-webkit-user-select:none;-webkit-user-drag:none;pointer-events:none}
+.crop-box{position:absolute;border:1.5px solid #fff;box-shadow:0 0 0 9999px rgba(20,20,22,.62);cursor:move;touch-action:none}
+.crop-box::before,.crop-box::after{content:"";position:absolute;inset:33.33% 0;border-top:1px solid rgba(255,255,255,.35);border-bottom:1px solid rgba(255,255,255,.35);pointer-events:none}
+.crop-box::after{inset:0 33.33%;border:0;border-left:1px solid rgba(255,255,255,.35);border-right:1px solid rgba(255,255,255,.35)}
+.crop-box i{position:absolute;width:28px;height:28px;touch-action:none}
+.crop-box i::after{content:"";position:absolute;width:14px;height:14px;border:3px solid #fff}
+.crop-box .nw{left:-14px;top:-14px;cursor:nwse-resize}.crop-box .nw::after{left:11px;top:11px;border-right:0;border-bottom:0}
+.crop-box .ne{right:-14px;top:-14px;cursor:nesw-resize}.crop-box .ne::after{right:11px;top:11px;border-left:0;border-bottom:0}
+.crop-box .sw{left:-14px;bottom:-14px;cursor:nesw-resize}.crop-box .sw::after{left:11px;bottom:11px;border-right:0;border-top:0}
+.crop-box .se{right:-14px;bottom:-14px;cursor:nwse-resize}.crop-box .se::after{right:11px;bottom:11px;border-left:0;border-top:0}
+.crop-bar{padding:14px max(16px,env(safe-area-inset-left,0px)) calc(14px + env(safe-area-inset-bottom,0px));display:grid;gap:12px}
+.crop-ratios{display:flex;justify-content:center;gap:8px}
+.crop-ratios button{padding:6px 14px;font-size:13px;color:#c9c8cc;border:1px solid #4a4a52}
+.crop-ratios button[aria-pressed="true"]{color:#141416;background:#fff;border-color:#fff}
+.crop-bar .acts{display:flex;gap:10px}
+.crop-bar .btn{flex:1;background:#fff;color:#141416}
+.crop-bar .btn.ghost{background:transparent;color:#fff;border:1px solid #6b6b73}
+.car-n{position:absolute;right:0;bottom:0;background:rgba(252,252,251,.92);font-size:12px;padding:2px 8px;font-variant-numeric:tabular-nums}
+.ph{position:relative;background:var(--photo);height:min(62vh,125vw)}
+.ph img{width:100%;height:100%;object-fit:contain;display:block}
+.info{padding-block:18px;display:grid;gap:14px}
+.info .big{font-size:30px;font-weight:500;font-variant-numeric:tabular-nums;letter-spacing:1px;line-height:1.1}
+.info .sub{font-size:15px;color:var(--muted);margin-top:-6px}
+.row{display:flex;justify-content:space-between;gap:12px;font-size:14px;border-top:1px solid var(--line);padding-top:12px}
+.row > span:first-child{color:var(--muted);white-space:nowrap}
+.row.stack{display:grid;gap:10px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1px solid var(--line);padding:4px 10px;font-size:13px;font-variant-numeric:tabular-nums;letter-spacing:.5px}
+.link{font-size:14px;text-decoration:underline;text-underline-offset:4px;color:var(--fg)}
+.link.danger{color:var(--danger)}
+.edit-row{display:flex;flex-direction:column;align-items:center;gap:14px;border-top:1px solid var(--line);padding-top:16px}
+.edit-row .btn{width:100%;flex:none}
+.out{display:inline-block;border:1px solid var(--fg);padding:10px 16px;font-size:14px;letter-spacing:1px;color:var(--fg);text-decoration:none}
+.strip{display:grid;grid-template-columns:repeat(4,1fr);gap:1px}
+.strip .num{font-size:11px;padding:1px 5px}
+.strip .num i{display:none}
+/* 以后再买 / 等打折（还没买）：照片原色，四周一圈灰玫瑰色实框，照片缩进去、仍在正中（Stella 2026-12-01：灰色太瘆人；虚线框压住照片、看着不居中）。左下角标签同色。不合适：灰掉 */
+.tile.rec{background:var(--want)}
+.tile.rec img{position:absolute;inset:5px;width:calc(100% - 10px);height:calc(100% - 10px)}
+.tile.rec .tag{background:var(--want);color:var(--fg);font-weight:500}
+.strip .tile.rec img{inset:3px;width:calc(100% - 6px);height:calc(100% - 6px)}
+.tile.ghost img{filter:grayscale(1);opacity:.45}
+.tag{position:absolute;left:0;bottom:0;background:var(--fg);color:var(--on-dark);font-size:11px;padding:2px 6px;letter-spacing:.5px}
+.tag.soft{background:rgba(252,252,251,.92);color:var(--fg)}
+.strip .tag{font-size:10px;padding:1px 4px}
+/* 损坏严重：右上角红标签，要醒目 */
+.broken{position:absolute;right:0;top:0;background:var(--alert);color:#fff;font-size:11px;font-weight:500;padding:2px 6px;letter-spacing:.5px}
+.strip .broken{font-size:10px;padding:1px 4px}
+.row .alert{color:var(--alert);font-weight:500}
+.row .fill{text-decoration:underline;text-underline-offset:4px;text-align:right}
+.bar .right{display:flex;align-items:center;gap:6px}
+.rec-h{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:2px 8px;padding:12px 8px 8px}
+.rec-h>*{white-space:nowrap}
+.rec-h b{font-size:14px;font-weight:500;letter-spacing:.3px}
+.rec-h span{font-size:12px;color:var(--muted)}
+.field input[type=number],.field input[type=date]{font:inherit;font-size:16px;color:var(--fg);background:transparent;border:0;border-bottom:1px solid var(--fg);padding:8px 0;border-radius:0;width:100%;min-height:40px}
+.sec{padding-block:20px;display:grid;gap:10px;border-bottom:1px solid var(--line)}
+.sec:last-of-type{border-bottom:0;padding-bottom:28px}
+.sec.acct{gap:16px}
+.sec-h{margin:0;font-size:16px;font-weight:500}
+.pkg-title{margin:0;font-size:20px;font-weight:500;letter-spacing:.5px}
+.sec-p{margin:0;font-size:14px;line-height:1.65;max-width:34em}
+.steps{margin:0;padding-left:1.4em;display:grid;gap:6px;font-size:14px;line-height:1.6}
+.steps b{font-weight:500}
+.plan-h{margin:10px 0 0;font-size:14px;font-weight:500}
+.plans{display:grid;border-top:1px solid var(--line)}
+.plan{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 12px;border-bottom:1px solid var(--line);text-align:left;width:100%}
+.plan-n{display:grid;gap:2px;font-size:16px;font-weight:500}
+.plan-n small{font-size:12px;font-weight:400;color:var(--muted)}
+.plan-r{display:grid;justify-items:end;gap:8px}
+.plan-p{font-size:20px;font-weight:500;font-variant-numeric:tabular-nums;white-space:nowrap}
+.plan-p small{font-size:11px;font-weight:400;color:var(--muted)}
+.plan .buy{background:var(--fg);color:var(--bg);font-size:13px;padding:6px 14px;letter-spacing:.5px}
+.acct-h{font-size:13px;color:var(--muted);margin-top:4px}
+.svc{display:grid;gap:8px;border-top:1px solid var(--line);padding-top:14px}
+.svc-h{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
+.svc-n{font-size:16px;font-weight:500}
+.svc-c{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+.svc-c b{color:var(--fg);font-weight:500}
+.meter{height:4px;background:var(--line)}
+.meter i{display:block;height:100%;background:var(--fg)}
+.uses{display:grid;border-top:1px solid var(--line)}
+.use{display:grid;grid-template-columns:88px 1fr;gap:10px;padding:9px 0;border-bottom:1px solid var(--line);font-size:13px;text-align:left;font-variant-numeric:tabular-nums;width:100%}
+.use span:first-child{color:var(--muted)}
+.svc .tot{font-size:13px;font-variant-numeric:tabular-nums}
+.acct .link{justify-self:start;font-size:13px}
+.bell{position:relative;width:34px;height:34px;display:flex;align-items:center;justify-content:center;color:var(--fg)}
+.bell svg{width:21px;height:21px}
+.badge{position:absolute;top:1px;right:0;min-width:17px;height:17px;padding:0 4px;border-radius:9px;background:var(--alert);color:#fff;font-size:11px;font-weight:500;line-height:17px;text-align:center;font-variant-numeric:tabular-nums}
+.msgs{display:grid;max-height:60vh;overflow:auto;border-top:1px solid var(--line)}
+.msgs .m{display:grid;gap:4px;padding:12px 0;border-bottom:1px solid var(--line)}
+.msgs .m time{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+.msgs .m p{color:var(--fg)}
+.msgs .m.new p{font-weight:500}
+.msgs .m .link{justify-self:start;font-size:13px}
+.chk{display:grid;gap:8px;padding:4px 0 12px}
+.chk-h{font-size:13px;color:var(--muted);margin:0}
+.chk-r{display:grid;grid-template-columns:52px 1fr auto;gap:10px;align-items:center}
+.chk-r img,.chk-r .eph{width:52px;height:52px;object-fit:cover;background:var(--tint)}
+.chk-r span{font-size:13px;line-height:1.5;min-width:0}
+.chk-r small{display:block;color:var(--muted);font-size:12px}
+.chk-r .b2{display:flex;gap:6px}
+.chk-r .btn{min-height:34px;padding:0 10px;font-size:12px}
+.sheet .msg{margin:0;color:var(--fg);padding:12px;background:var(--tint);font-size:14px;line-height:1.6;user-select:text;-webkit-user-select:text}
+.ord{display:grid;grid-template-columns:88px 1fr auto;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line);font-size:13px;font-variant-numeric:tabular-nums}
+.ord span:first-child{color:var(--muted)}
+.radio{display:flex;align-items:center;gap:8px;padding:7px 0;font-size:15px}.radio input{width:18px;height:18px;margin:0}
+.radios{display:flex;gap:18px;flex-wrap:wrap}
+.meta .due,.note.due-h{color:var(--alert)}
+.ord .wait{display:block;font-size:12px;color:var(--alert)}
+.ord .ok{display:flex;gap:12px;align-items:center}
+.ord .btn{min-height:34px;font-size:13px;padding:0 12px}
+.status{background:var(--tint);padding:12px 14px;display:grid;gap:10px;font-size:14px}
+.status .acts{display:flex;gap:10px}
+.status .btn{min-height:42px;font-size:14px}
+.status .link{justify-self:start}
+
+/* 表单 */
+.form{display:grid;gap:22px;padding-block:20px}
+.field{display:grid;gap:6px}
+.field > label,.field > .lab{font-size:13px;color:var(--muted)}
+.field input[type=text],.field input[type=url],.field input[type=email],.field input[type=password]{font:inherit;font-size:16px;color:var(--fg);background:transparent;border:0;border-bottom:1px solid var(--fg);padding:8px 0;border-radius:0;width:100%;-webkit-appearance:none;appearance:none;min-height:40px}
+.field textarea{font:inherit;font-size:16px;color:var(--fg);background:transparent;border:1px solid var(--line);border-radius:0;padding:10px 12px;width:100%;resize:vertical;line-height:1.6}
+.field input:focus-visible{outline:none;border-bottom-width:2px}
+.field textarea:focus-visible{outline:none;border-color:var(--fg)}
+.memo{font-size:14px;line-height:1.7;white-space:pre-wrap}
+.ups{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.up{position:relative;aspect-ratio:4/5;max-width:100%;border:1px dashed #BDBAC0;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;text-align:center;color:var(--muted);font-size:13px;overflow:hidden;width:100%}
+.up b{font-size:22px;font-weight:300;color:var(--fg);line-height:1}
+.up.has{border:0;background:var(--photo)}
+.up img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.up .x{position:absolute;right:0;top:0;background:rgba(252,252,251,.92);font-size:12px;padding:3px 8px;color:var(--fg)}
+.ups.three{grid-template-columns:repeat(3,1fr);gap:6px}
+.up .reorder{position:absolute;left:0;right:0;bottom:0;display:flex;align-items:stretch;height:34px;background:rgba(252,252,251,.94);border-top:1px solid var(--line)}
+.up .reorder>button:first-child,.up .reorder>button:last-child{flex:0 0 32px;font-size:20px;line-height:1;color:var(--fg)}
+.up .reorder>button:disabled{color:transparent}
+.up .cover,.up .cover-btn{flex:1;display:flex;align-items:center;justify-content:center;font-size:11px;padding:0 2px;white-space:nowrap}
+.up .cover{background:var(--fg);color:var(--on-dark)}
+.up .cover-btn{color:var(--fg);text-decoration:underline;text-underline-offset:3px}
+.up .pic-no{position:absolute;left:0;top:0;background:rgba(252,252,251,.92);font-size:11px;padding:3px 7px;color:var(--fg)}
+.up .x.del{font-size:15px;line-height:1;padding:4px 8px}
+.up .crop-btn{position:absolute;top:0;left:50%;transform:translateX(-50%);background:rgba(252,252,251,.92);font-size:11px;padding:3px 7px;color:var(--fg)}
+.help{font-size:12px;color:var(--muted)}
+.next-no{font-size:13px;color:var(--muted)}
+.next-no b{color:var(--fg);font-weight:500;font-variant-numeric:tabular-nums}
+
+/* 底部操作条 */
+.dock{position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--bg);border-top:1px solid var(--line);padding-top:10px;padding-bottom:calc(10px + env(safe-area-inset-bottom,0px))}
+.dock .in{max-width:520px;margin:0 auto;display:flex;gap:10px;align-items:center;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.btn{flex:1;min-height:48px;background:var(--fg);color:var(--on-dark);font-size:15px;letter-spacing:1px;display:flex;align-items:center;justify-content:center;padding:0 16px}
+.btn.ghost{background:var(--bg);color:var(--fg);border:1px solid var(--fg)}
+.btn.quiet{background:var(--bg);color:var(--fg);border:1px solid var(--line)}
+.btn.danger{background:var(--bg);color:var(--danger);border:1px solid var(--danger)}
+.btn:disabled{opacity:.35}
+.btn.mic{flex:0 0 auto;min-width:84px}
+.chosen{flex:1 1 auto;min-width:0;display:flex;gap:7px;overflow-x:auto;padding:4px 4px 2px 0}
+.chosen button{position:relative;flex:0 0 40px;height:50px;background:var(--photo);padding:0;border:0}
+.chosen img{width:100%;height:100%;object-fit:cover;display:block}
+.chosen button>span{font-size:10px;color:var(--muted);font-variant-numeric:tabular-nums}
+.chosen i{position:absolute;right:-4px;top:-4px;width:17px;height:17px;border-radius:50%;background:var(--fg);color:var(--on-dark);font-size:12px;line-height:16px;font-style:normal;text-align:center}
+.dock .count{font-size:13px;color:var(--muted);white-space:nowrap;font-variant-numeric:tabular-nums;max-width:45%;overflow:hidden;text-overflow:ellipsis}
+
+/* 弹层 */
+.sheet-bg{position:fixed;inset:0;background:rgba(48,48,57,.35);z-index:20;display:flex;align-items:flex-end;justify-content:center}
+.sheet{background:var(--bg);width:100%;max-width:520px;padding-top:22px;padding-bottom:calc(18px + env(safe-area-inset-bottom,0px));display:grid;gap:16px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.sheet h2{margin:0;font-size:16px;font-weight:500}
+.sheet p{margin:0;font-size:14px;color:var(--muted);line-height:1.7}
+.sheet .acts{display:flex;gap:10px}
+.sheet .col{display:grid;gap:10px}
+.toast{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--fg);color:var(--on-dark);font-size:13px;padding:8px 14px;z-index:30;transition:opacity .2s;white-space:nowrap}
+.ai-box{background:var(--tint);padding:14px;display:grid;gap:10px;font-size:13px;color:var(--muted);line-height:1.6}
+.ai-box b{color:var(--ink);font-size:14px;font-weight:500}
+.ai-box .acts{display:flex;gap:10px;flex-wrap:wrap}
+.ai-box .btn{min-height:42px;font-size:14px;flex:1 1 140px}
+.add-card{display:grid;grid-template-columns:72px 1fr;gap:12px;align-items:center;font-size:13px;color:var(--muted)}
+.add-card img{width:72px;aspect-ratio:3/4;object-fit:cover;background:var(--tint)}
+.add-card b{display:block;color:var(--ink);font-weight:500}
+.edit-list{display:flex;flex-direction:column;gap:14px;max-height:55vh;overflow:auto;margin:4px 0 16px}
+.chg-row{text-align:left;display:grid;grid-template-columns:56px 14px 56px minmax(0,1fr);gap:8px;align-items:start;font-size:12px;line-height:1.6;color:var(--muted);overflow-wrap:anywhere}
+.chg-row:not(.new)>span:nth-child(2){align-self:center;text-align:center}
+.chg-row.new{grid-template-columns:56px minmax(0,1fr)}
+.chg-row img,.chg-row .eph{display:block;width:56px;aspect-ratio:3/4;object-fit:cover;background:var(--tint)}
+.chg-row b{display:block;color:var(--ink);font-weight:500;font-size:13px}
+.chg-row s{color:var(--muted)}
+.chg-row b.to-lib{margin-top:4px;font-size:12px}
+.or{display:flex;align-items:center;gap:12px;font-size:12px;color:var(--muted)}
+.or::before,.or::after{content:"";flex:1;border-top:1px solid var(--line)}
+.link-box{margin:0;padding:10px 12px;border:1px solid var(--line);font-size:13px;line-height:1.5;word-break:break-all;-webkit-user-select:all;user-select:all}
+.login.top{padding-top:calc(72px + env(safe-area-inset-top,0px))}
+.small-links{display:flex;justify-content:center;gap:10px;flex-wrap:wrap}
+.small-links button{font-size:13px;color:var(--muted);text-decoration:underline;text-underline-offset:3px}
+.note{font-size:12px;color:var(--muted);text-align:center;padding-block:18px 8px;line-height:1.7}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+
+<div class="app" id="app"></div>
+<input type="file" id="picker" accept="image/*" hidden>
+
+<script>
+(() => {
+"use strict";
+const $app = document.getElementById("app");
+const $picker = document.getElementById("picker");
+
+/* 下装分成裤子、半裙（Stella 2026-12-01）；老数据里的「下装」读进来时自动分（名字带 skirt/裙 的算半裙） */
+const CATS = ["上衣","裤子","半裙","外套","连衣裙","泳衣","鞋","包","项链","耳钉","手链"];
+/* 类别下面再细分（Stella 12-02）。单品上存 sub；没选过的按名字猜（猜不出就不细分），改的时候会预先选上猜的 */
+const SUBCATS = {
+  "上衣": ["T恤","衬衫","毛衣","开衫","卫衣","背心","运动上衣"],
+  "裤子": ["牛仔裤","西裤","休闲裤","针织裤","羊绒裤","皮裤","健身裤","居家裤"],
+  "外套": ["西装","大衣","风衣","夹克","皮衣","羽绒服","马甲"] };
+const SUB_GUESS = {
+  "上衣": [["开衫",/cardigan|开衫/i],["卫衣",/hoodie|sweatshirt|卫衣/i],["毛衣",/sweater|pullover|jumper|knit|毛衣|针织/i],["T恤",/t-?shirt|\btee\b|T恤/i],
+    ["运动上衣",/sports? bra|\balign\b|运动/i],["背心",/tank|cami|背心|吊带/i],["衬衫",/shirt|blouse|衬衫/i]],
+  "裤子": [["牛仔裤",/jean|denim|牛仔/i],["健身裤",/legging|\balign\b|yoga|健身|瑜伽|运动/i],["居家裤",/lounge|pajama|pyjama|sleep|jogger|sweatpant|居家|睡裤/i],
+    ["羊绒裤",/cashmere|羊绒/i],["针织裤",/knit|针织/i],["皮裤",/leather|皮裤/i],["西裤",/trouser|tailor|suit|pleat|西裤|西装/i]],
+  "外套": [["羽绒服",/\bdown\b|puffer|parka|羽绒/i],["西装",/blazer|suit|西装/i],["风衣",/trench|风衣/i],["皮衣",/leather|皮衣/i],
+    ["马甲",/vest|gilet|马甲/i],["大衣",/coat|大衣/i],["夹克",/jacket|bomber|夹克/i]] };
+const subOf = it => "sub" in it ? it.sub : ((SUB_GUESS[it.cat]||[]).find(([,re]) => re.test(it.name||"")) || [""])[0];
+const catText = it => [it.cat, SUBCATS[it.cat] && subOf(it)].filter(Boolean).join(" · ");
+/* 穿搭的场合：三个大场合，每个下面几个小场景（Stella 定的） */
+/* 场合大类 → 具体场景（Stella 12-02 加了遛狗、接送孩子、买菜、City walk、家长会、逛街、健身） */
+const SCENES = {"日常":["Brunch 早午茶","聚会","逛街","City walk","买菜","遛狗","接送孩子","家长会","海边度假"], "商务":["上班","见客户"], "Fine Dining":["西式","高级日料","中餐"], "运动":["健身"]};
+/* 购买日期：YYYY-MM-DD，按本地日期算买了几天（today() 在下面日期小工具里） */
+const daysSince = s => Math.max(0, Math.round((new Date(today()) - new Date(s)) / 864e5));
+/* 一套穿搭可以标好几个场合（Stella 12-02：Fine Dining 也能穿去商务）：scenes = 大类，subs = 小类；旧数据的 scene / sub 读进来时转成这两个 */
+/* 穿搭适合的季节和温度（Stella 12-02），都可以多选；按这里的顺序显示 */
+const SEASONS = ["春","夏","秋","冬"];
+const TEMPS = ["0°C 以下","0–10°C","10–18°C","18–25°C","25°C 以上"];
+const ordered = (all, xs) => all.filter(x => xs.includes(x));
+const seasonOf = l => ordered(SEASONS, l.seasons).join(" ");
+/* 连着选的温度合成一段：0–10°C + 10–18°C 显示成 0–18°C */
+const TEMP_EDGES = [null, 0, 10, 18, 25, null];
+const tempOf = l => { const runs = [];
+  TEMPS.forEach((t,i) => { if(!l.temps.includes(t)) return; const r = runs[runs.length-1]; r && r[1]===i-1 ? r[1] = i : runs.push([i,i]); });
+  return runs.map(([i,j]) => { const lo = TEMP_EDGES[i], hi = TEMP_EDGES[j+1];
+    return lo===null && hi===null ? "不限" : lo===null ? `${hi}°C 以下` : hi===null ? `${lo}°C 以上` : `${lo}–${hi}°C`; }).join("、"); };
+const sceneOf = l => l.scenes.map(k => [k, ...l.subs.filter(x => (SCENES[k]||[]).includes(x))].join(" · ")).join(" / ");
+const SIZES = ["XXS","XS","S","M","L","XL"];
+const OCCS = ["上班","见客户","约会","晚餐","聚会","周末","旅行","正式场合"];
+/* 穿搭场合存成「上班、约会」这样的一串字 */
+const occList = s => (s||"").split(/[、,，\s]+/).filter(Boolean);
+/* 购买状态（it.buy）：""=已买；suggest=Stella 推荐还没买；sale=等打折；unsure=客人忘了买没买；unfit=没买，不合适 */
+/* later = Save for later：客人自己存的「喜欢、还没买」（Stella 2026-12-02），和 Stella 推荐的「以后再买」分开显示 */
+const BUYS = [["","已买"],["later","Save for later 喜欢还没买"],["suggest","Buy later 以后再买"],["sale","等打折"],["unsure","待确认"],["unfit","不合适"]];
+const ghost = it => ["later","suggest","sale","unfit"].includes(it.buy||"");
+/* 新旧程度（it.wear），最后一档在格子上打红标签 */
+const WEARS = ["全新","几乎全新","有穿着痕迹","磨损明显","损坏严重"];
+const BROKEN = "损坏严重";
+/* Stella 推荐还没买的叫「Buy later」（她 2026-12-01：不要写「推荐」） */
+function tagOf(it, inLook){
+  const b = it.buy||"";
+  return {later:"Save for later", suggest:"Buy later", sale:"等打折", unsure:"待确认", unfit:"不合适"}[b] || "";
+}
+
+/* ---------- 存储 ----------
+   官网版（colormuseinc.com/closet/app/）：App 的 Supabase 项目，全部经 edge function `closet` 读写
+     （supabase/functions/closet）。客人凭专属口令（#c-口令），Stella 凭登录身份；表浏览器碰不到。
+     照片在私有桶，函数发 6 小时的临时链接，放在 state.urls。
+   claude.ai 版（数据搬去 Supabase 之前还在用）：页面自带的数据库 clients/<id>、library/<id> + 图片库 assets。
+   图片引用：c/…/x.jpg、lib/x.jpg = Supabase 照片；32 位 id = claude 图片库的图。 */
+let state = { clients:[], library:[], urls:{} }, store = null, ready = false;
+const SB_URL = "https://ojjlbwchuvjudxjwcdhc.supabase.co";
+/* 公开 key（anon），本来就是给网页用的；衣橱的表对它全部关着，只有函数能读写 */
+const SB_ANON = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im9qamxid2NodXZqdWR4andjZGhjIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODM4MTc5ODEsImV4cCI6MjA5OTM5Mzk4MX0.Aw6F1-naxnmfmtvDOMS7mvt2soDva_NYbBezOFNOgKI";
+const FN = SB_URL + "/functions/v1/closet";
+/* Stella 登录后邮件 / Google 跳回官网首页，首页再转到 /closet/app/（Supabase 只放行了 https://colormuseinc.com） */
+const LOGIN_BACK = "https://colormuseinc.com";
+const SB_PATH = /^(c\/[a-z0-9-]+|lib)\/[0-9a-f-]{36}\.jpg$/;
+const srcOf = r => SB_PATH.test(r||"") ? (state.urls[r]||"") : /^[0-9a-f]{32}$/.test(r||"") ? "/_blob/"+r : (r||"");
+const fixCat = x => x.cat!=="下装" ? x.cat : /skirt|裙/i.test(x.name||"") ? "半裙" : "裤子";
+function normItem(it){
+  const { photo, official, ...rest } = it;
+  return { ...rest, cat:fixCat(it), pics: Array.isArray(it.pics) ? [...it.pics] : [photo, official].filter(Boolean) };
+}
+function normClient(c){
+  return { ...c, items:(c.items||[]).map(normItem), looks:(c.looks||[]).map(({scene, sub, ...l})=>({...l, nos:[...(l.nos||[])], scenes: l.scenes ? [...l.scenes] : scene ? [scene] : [], subs: l.subs ? [...l.subs] : sub ? [sub] : [], seasons:[...(l.seasons||[])], temps:[...(l.temps||[])]})) };
+}
+const normLib = x => ({ ...x, pics:[...(x.pics||[])], cat:fixCat(x) });
+const byNew = (a,b) => (b.created||0)-(a.created||0);
+
+/* 调函数：用口令打开的带口令，登录的（客人账号 / Stella）带 JWT；绑 Google 账号时两个都带。出错抛 {code,status} */
+async function api(action, body, query="", withLogin=false){
+  const headers = {};
+  if(store.token) headers["x-closet-token"] = store.token;
+  if((!store.token || withLogin) && store.sb){ const { data } = await store.sb.auth.getSession(); if(data.session) headers.Authorization = "Bearer "+data.session.access_token; }
+  const blob = body instanceof Blob;
+  headers["Content-Type"] = blob ? "image/jpeg" : "application/json";
+  const r = await fetch(`${FN}?action=${action}${query}`, { method:"POST", headers, body: blob ? body : JSON.stringify(body||{}) });
+  const j = await r.json().catch(() => ({}));
+  if(!r.ok) throw Object.assign(new Error(j.error||"server_error"), { code:j.error||"server_error", status:r.status, email:j.email });
+  return j;
+}
+async function loadAll(){
+  const r = await api("load");
+  state.role = r.role;
+  state.clients = r.clients.map(normClient).sort(byNew);
+  state.library = r.library.map(normLib).sort(byNew);
+  state.urls = r.urls || {};
+}
+
+/* 每位客人一份文档；同一份文档一次只写一次（排队）。pending>0 时不从服务器重新拉，免得盖掉还没存上的改动 */
+const queue = {};
+let pending = 0;
+function dbWrite(id, fn){
+  pending++;
+  return queue[id] = (queue[id]||Promise.resolve()).then(fn).catch(e => {
+    toast(e && e.code==="quota_exceeded" ? "存储空间满了，删掉一些再试" : "没存上，检查一下网络再试一次");
+  }).finally(() => { pending--; });
+}
+const sb = () => store.kind==="sb";
+function persist(c){
+  const body = JSON.parse(JSON.stringify(c));
+  return dbWrite(c.id, () => sb() ? api("save_client", {client:body}) : store.db.doc("clients/"+c.id).set(body));
+}
+/* 商品库：Stella 收藏的好看单品（某位客人的码没货、别的客人也能穿），一件一份 */
+function libSave(l){
+  const body = JSON.parse(JSON.stringify(l));
+  dbWrite("lib-"+l.id, () => sb() ? api("save_library", {item:body}) : store.db.doc("library/"+l.id).set(body));
+}
+function libDrop(l){
+  dbWrite("lib-"+l.id, () => sb() ? api("delete_library", {id:l.id}) : store.db.doc("library/"+l.id).delete());
+}
+function unpersist(c){
+  dbWrite(c.id, () => sb() ? api("delete_client", {id:c.id}) : store.db.doc("clients/"+c.id).delete());
+}
+
+/* ---------- 工具 ---------- */
+const code = n => String(n).padStart(3,"0");
+const esc = s => String(s ?? "").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const uid = () => Math.random().toString(36).slice(2,9);
+const pic = it => srcOf(it.pics[0]);
+const client = id => state.clients.find(c=>c.id===id);
+const item = (c,no) => c.items.find(i=>i.no===no);
+/* 一套穿搭里的单品按部位排（Stella 12-02）：上衣 → 下装 → 连衣裙 → 外套 → 泳衣 → 鞋 → 包 → 首饰；没分类的放最后，同类按原来顺序 */
+const LOOK_ORDER = ["上衣","裤子","半裙","连衣裙","外套","泳衣","鞋","包","项链","耳钉","手链"];
+const lookNos = (c,l) => { const r = n => { const i = LOOK_ORDER.indexOf((item(c,n)||{}).cat); return i<0 ? LOOK_ORDER.length : i; };
+  return l.nos.map((n,k)=>[n,k]).sort((a,b)=>r(a[0])-r(b[0]) || a[1]-b[1]).map(x=>x[0]); };
+const lib = id => state.library.find(l=>l.id===id);
+const sameThing = (a,b) => (a.link && a.link===b.link) || (a.pics[0] && a.pics[0]===b.pics[0]);
+const libOf = it => state.library.find(l=>sameThing(l,it));
+/* Stella 推荐还没买的（Buy later / 等打折）跟着商品库那件走：价格、原价（打折）、还有的尺码、细分都和商品库一样。
+   Stella 12-03：从商品库完完全全挪过去；以前加的推荐款也补上；商品库改价 / 改尺码，客人那边一起变。
+   商品库那件没填的不去清空客人这边（只有原价：商品库不打折了，客人这边也去掉） */
+function syncRecsFromLib(){
+  if(role!=="stella" || !state.library.length) return;
+  for(const c of state.clients){
+    let changed = false;
+    for(const it of c.items){
+      if(!["suggest","sale"].includes(it.buy||"")) continue;
+      const l = libOf(it); if(!l) continue;
+      const set = (k, v) => { if((it[k]||"") === (v||"")) return; if(v) it[k] = v; else delete it[k]; changed = true; };
+      if(l.price){ set("price", l.price); set("was", l.was); }
+      if(l.sizes){ set("sizes", l.sizes); set("szd", l.szd); }
+      if(l.sub) set("sub", l.sub);
+    }
+    if(changed) persist(c);
+  }
+}
+/* 编号右边带品牌（Stella 2026-12-01）；商品库也有自己的编号，存新的一件就接着往下编 */
+const brandTag = x => x.brand && x.brand!=="品牌未知" ? `<i>${esc(x.brand)}</i>` : "";
+const nextLibNo = () => Math.max(0, ...state.library.map(l=>l.no||0)) + 1;
+const safeLink = u => /^https?:\/\//i.test(u||"") ? u : "";
+function toast(msg){
+  const t=document.createElement("div"); t.className="toast"; t.textContent=msg;
+  document.body.appendChild(t); setTimeout(()=>{t.style.opacity="0"; setTimeout(()=>t.remove(),250)},1500);
+}
+/* 语音输入：说的话接在最后点过的文字框后面（默认是备注）。
+   只有电脑上的 Chrome / Claude 桌面版有；手机上没有这个按钮，用键盘上的麦克风。 */
+let dict = null, listening = false, dictTarget = "f-memo";
+document.addEventListener("focusin", e => { if(e.target.matches(".form input[type=text], .form textarea")) dictTarget = e.target.id; });
+function setupDictation(d){
+  dict = d; if(!d) return;
+  d.onFinal(({text}) => {
+    const el = document.getElementById(dictTarget) || document.getElementById("f-memo") || document.getElementById("f-note");
+    if(el) el.value += text;
+  });
+  d.onState(({state}) => {
+    listening = state==="listening";
+    const btn = document.querySelector('[data-act="mic"]'); if(btn) btn.textContent = listening ? "停止" : "语音";
+  });
+  if(view.name==="itemForm" || view.name==="lookForm"){ readDraftFields(); const y=scrollY; render(); scrollTo(0,y); }
+}
+const micBtn = () => dict ? `<button class="btn ghost mic" data-act="mic" type="button">${listening?"停止":"语音"}</button>` : "";
+
+/* 缩到长边 1400px 的 JPEG */
+function shrink(file){
+  return new Promise((res,rej) => {
+    const url = URL.createObjectURL(file), im = new Image();
+    im.onload = () => {
+      const k = Math.min(1, 1400/Math.max(im.width,im.height));
+      const cv = document.createElement("canvas");
+      cv.width = Math.round(im.width*k); cv.height = Math.round(im.height*k);
+      cv.getContext("2d").drawImage(im,0,0,cv.width,cv.height);
+      URL.revokeObjectURL(url);
+      cv.toBlob(b => b ? res(b) : rej(), "image/jpeg", 0.85);
+    };
+    im.onerror = () => { URL.revokeObjectURL(url); rej(); };
+    im.src = url;
+  });
+}
+async function storePhoto(file){ return storeBlob(await shrink(file)); }
+/* 官网版：传到客人自己的文件夹（在商品库里传的放 lib/）；客人只能传到自己那里，函数会管 */
+async function storeBlob(blob){
+  if(sb()){
+    const r = await api("upload", blob, "&client="+encodeURIComponent(view.id||"lib"));
+    Object.assign(state.urls, r.urls);
+    return r.path;
+  }
+  if(!store.assets) throw new Error("no-assets");
+  return (await store.assets.upload(blob)).id;
+}
+/* 选图（multiple=true 可一次选多张），返回存好的图片引用 */
+function choosePhotos(multiple){
+  return new Promise(res => {
+    $picker.value = "";
+    $picker.multiple = !!multiple;
+    $picker.onchange = async () => {
+      const files = [...$picker.files]; if(!files.length) return res([]);
+      toast(files.length>1 ? `正在上传 ${files.length} 张…` : "正在上传…");
+      const out = [];
+      for(const f of files){
+        try{ out.push(await storePhoto(f)); }
+        catch(e){ toast(e && e.code==="too_large" ? "这张图太大了，换一张" : "有一张没传上，再试一次"); }
+      }
+      res(out);
+    };
+    $picker.click();
+  });
+}
+
+/* ---------- 身份和页面 ----------
+   Stella：登录后看到所有客人。
+   客人：打开专属链接（#c-口令）直接进自己的衣橱，没有客人列表，看不到别人。 */
+let role = null;          // "stella" | "client"
+let asClient = false;     // 真的是客人用口令进来的（不是 Stella 在预览）
+let me = null;            // 客人模式下的客人 id
+let view = { name:"login" };
+let draft = null;         // 正在填的单品 / 穿搭
+function go(v){
+  /* 从 Stripe 付款页返回（30 分钟内）：回到这位客人的「套餐」页，而不是单品页 */
+  if(v.name==="closet"){ try{ const b = JSON.parse(lsGet("closet_back")||"null");
+    if(b && b.id===v.id && Date.now()-b.t < 30*60e3) v = {...v, tab:"pkg"}; if(b) lsSet("closet_back", null); }catch(e){} }
+  view = v; render(); window.scrollTo(0,0); }
+/* 点开一件衣服时记住是从哪一页来的（衣橱的哪个类别 / 哪套穿搭）和滚到哪；详情页「‹」回到那一页那个位置。
+   没记录（比如页面刷新过）就回到这件衣服自己的类别，停在这件上。Stella 2026-12-01 */
+let itemFrom = null;
+function rememberFrom(no){
+  const side = document.querySelector(".side");
+  itemFrom = {no, view:{...view}, y:scrollY, sideY:side?side.scrollTop:0};
+}
+/* 进单品详情时记一笔浏览历史；手机左滑返回 / 返回键就回到刚才列表的位置，而不是离开衣橱 */
+try{ history.scrollRestoration = "manual"; }catch(e){}
+const pushBack = () => { try{ history.pushState({cmBack:1}, ""); }catch(e){} };
+const viaHistory = () => { if(history.state && history.state.cmBack){ history.back(); return true; } return false; };
+addEventListener("popstate", () => { if(view.name==="libItem") libBackNow(); else if(view.name==="item") backFromItem(); });
+/* 回到列表：滚回原来的位置，刚才点的那件不在屏幕里就把它滚到中间。
+   iPhone 返回（左滑 / ‹）时第一次 scrollTo 常被吞掉、停在最上面（Stella 12-03：商品库点开再退回到了最前面），
+   所以下一帧和动画结束后再看一次：还在最上面就重新滚过去 */
+function backTo(y, sel){
+  const put = () => {
+    scrollTo(0, y);
+    const t = sel && document.querySelector(sel); if(!t) return;
+    const r = t.getBoundingClientRect();
+    if(r.top < 110 || r.bottom > innerHeight - 90) t.scrollIntoView({block:"center"});
+  };
+  put();
+  const again = () => { if(scrollY < 5 && (y > 5 || sel)) put(); };
+  requestAnimationFrame(again); setTimeout(again, 120); setTimeout(again, 450);
+}
+function libBackNow(){
+  const f = libFrom; libFrom = null;
+  view = f ? f.view : {name:"library", for:view.for}; render();
+  const side = document.querySelector(".side"); if(side && f) side.scrollTop = f.sideY;
+  backTo(f ? f.y : 0, f && f.lid && view.name==="library" ? `.main [data-lid="${f.lid}"]` : "");
+}
+function backFromItem(){
+  const c = client(view.id), no = view.no, it = item(c,no);
+  const f = itemFrom && itemFrom.no===no && itemFrom.view.id===view.id ? itemFrom : null;
+  view = f ? {...f.view} : {name:"closet", id:view.id, tab:"items", cat:it&&CATS.includes(it.cat)?it.cat:""};
+  render();
+  const side = document.querySelector(".side"); if(side && f) side.scrollTop = f.sideY;
+  backTo(f ? f.y : 0, view.name==="closet" ? `.main [data-act="item"][data-no="${no}"]` : "");
+}
+
+function bar(title, back, right=""){
+  return `<header class="bar">
+    ${back==="site" ? `<a class="back home-link" href="/" aria-label="回到 COLOR MUSE 主页">‹<span>主页</span></a>`
+      : back ? `<button class="back" data-act="${back}" aria-label="返回">‹</button>` : `<span></span>`}
+    <h1>${esc(title)}</h1><span class="right">${right}</span></header>`;
+}
+function demoBand(){
+  if(role!=="client" || asClient) return "";
+  return `<div class="demo-band gut"><span>样稿预览：客人打开专属链接看到的样子</span><button data-act="exitClient">回到 Stella</button></div>`;
+}
+function lsGet(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } }
+function lsSet(k,v){ try{ v==null ? localStorage.removeItem(k) : localStorage.setItem(k,v); }catch(e){} }
+function tileHTML(c,no,act="",inLook=false){
+  const it = item(c,no); if(!it) return "";
+  const tag = act ? `button data-act="${act}" data-no="${no}"` : "span";
+  const t = tagOf(it,inLook), look = inLook ? "" : it.buy==="unfit" ? " ghost" : ghost(it) ? " rec" : "";
+  const shop = act==="item" && !inLook && ["suggest","sale","later"].includes(it.buy||"") ? shopTags(it) : "";
+  return `<${tag} class="tile${look}${shop&&t?" has-tag":""}">${pic(it)?`<img src="${pic(it)}" alt="编号 ${code(no)}${t?"，"+t:""}" loading="lazy">`:""}${aiBusy(it)?`<span class="ai-wait">${aiProg(it.ai, aiLink_(it))}</span>`:""}<span class="num">${code(no)}${brandTag(it)}</span>${t?`<span class="tag${it.buy==="unsure"?" soft":""}">${t}</span>`:""}${shop}${it.wear===BROKEN?`<span class="broken">${BROKEN}</span>`:""}</${tag.split(" ")[0]}>`;
+}
+
+/* 登录 */
+function loginPage(){
+  const head = `<div class="brand gut"><div class="logo">color muse</div><div class="sub">Wardrobe · 电子衣橱</div></div>`;
+  if(!sb()) return head + `<div class="login gut">
+    <button class="btn" data-act="loginStella">顾问登录（Stella）</button>
+    <p>客人不用注册：用 Stella 发给你的专属链接打开，<br>只看得到你自己的衣橱。</p>
+  </div>`;
+  /* Stella 12-02：电子衣橱只给 VIP 顾客（买过穿搭服务的），用 Stella 发的专属链接打开，不开放注册（注册版存档在 衣橱管理/存档-自己注册版-20261202/）。
+     贴整条链接或只贴口令都行；顾问登录放最下面小字 */
+  return bar("顾客入口", "site") + addBand() + `<div class="login gut top">
+    <div class="field"><label for="tk">把 Stella 发给你的专属链接贴在这里</label><input type="text" id="tk" autocomplete="off" autocapitalize="off" spellcheck="false"></div>
+    <button class="btn" data-act="loginToken">专属链接登录</button>
+    <p>专属链接由你的顾问发给你。<br>还没有的话，请联系你的顾问开通。</p>
+    <p class="small-links"><button data-act="loginStella">顾问登录</button></p>
+  </div>`;
+}
+/* 顾问登录（登录页小字「顾问登录」，或官网顶栏「电子衣橱 → 顾问入口」= /closet/app/#staff） */
+function staffLogin(){
+  sheet(`<h2>顾问登录</h2>
+    <div class="field"><label for="em">邮箱</label><input type="text" id="em" value="info@colormuseinc.com" autocomplete="email" inputmode="email"></div>
+    <div class="col"><button class="btn" data-s="mail">发登录链接到邮箱</button><button class="btn ghost" data-s="google">用 Google 登录</button></div>`,
+    async (s,bg,close)=>{
+      const email = bg.querySelector("#em").value.trim();
+      close();
+      const auth = sbAuth().auth;
+      const { error } = s==="google"
+        ? await auth.signInWithOAuth({ provider:"google", options:{ redirectTo:LOGIN_BACK } })
+        : await auth.signInWithOtp({ email, options:{ emailRedirectTo:LOGIN_BACK } });
+      if(error) toast(error.status===429 ? "发得太频繁了，过一会儿再试" : "没发出去，再试一次");
+      else if(s==="mail") toast("登录链接发到邮箱了，去邮箱点一下");
+    });
+}
+/* 从干货分享点「加入电子衣橱」过来、还没登录：提示登录后会加进去 */
+function addBand(){
+  const a = pendingAdd();
+  return a ? `<div class="demo-band gut"><span>打开你的专属链接后，「${esc([a.brand,a.name].filter(Boolean).join(" "))}」会加进你的电子衣橱</span></div>` : "";
+}
+function pendingAdd(){ try{ return JSON.parse(lsGet("closet_add")||"null"); }catch(e){ return null; } }
+/* 干货分享里的单品加进衣橱：问买了没有，买了正式放进衣橱，没买放 Save for later */
+const CAT_WORDS = [["连衣裙",/dress|jumpsuit|romper|连衣裙|连体/i],["半裙",/skirt|半裙|短裙|长裙/i],["裤子",/pant|jean|trouser|legging|short|裤/i],
+  ["外套",/coat|jacket|blazer|parka|vest|gilet|trench|anorak|外套|大衣|夹克|西装|马甲|棉服|羽绒|冲锋衣|风衣|滑雪服/i],["泳衣",/swim|bikini|泳/i],
+  ["鞋",/shoe|sneaker|boot|heel|loafer|sandal|mule|flat|鞋|靴/i],["包",/bag|tote|clutch|purse|包/i],["项链",/necklace|项链/i],
+  ["耳钉",/earring|耳/i],["手链",/bracelet|手链|手镯/i],["上衣",/top|tee|shirt|blouse|sweater|cardigan|knit|tank|hoodie|bodysuit|上衣|毛衣|衬衫|开衫|针织|背心|T恤|卫衣/i]];
+function takePendingAdd(c){
+  const a = pendingAdd(); if(!a) return;
+  lsSet("closet_add", null);
+  const name = [a.code, a.name, a.color].filter(Boolean).join(" ");
+  const cat = (CAT_WORDS.find(([,re])=>re.test(a.name||""))||[""])[0];
+  sheet(`<h2>加入电子衣橱</h2>
+    <div class="add-card">${a.img?`<img src="${esc(a.img)}" alt="">`:"<span></span>"}<span><b>${esc(a.brand||"")}</b>${esc(name)}</span></div>
+    <div class="col"><button class="btn" data-s="own">已经买了，放进衣橱</button><button class="btn ghost" data-s="later">还没买，Save for later</button></div>`,
+    async (s,bg,close)=>{
+      if(s!=="own" && s!=="later") return;
+      close(); toast("正在加…");
+      let pics = [];
+      try{ const r = await api("fetch_image", {url:a.img}, "&client="+encodeURIComponent(c.id)); Object.assign(state.urls, r.urls); pics = [r.path]; }
+      catch(e){ if(/^https:\/\//.test(a.img||"")) pics = [a.img]; }
+      const no = c.nextNo++;
+      c.items.push({no, pics, cat, brand:a.brand||"", name, link:safeLink(a.url), price:a.price||"", size:"", buy:s==="later"?"later":"",
+        wear:s==="own"?"全新":"", bought:s==="own"?today():"", occasion:"", memo:a.note?"干货分享："+String(a.note).slice(0,80):""});
+      persist(c); go({name:"closet", id:c.id, tab:"items"});
+      toast(s==="later" ? `存进 Save for later 了，编号 ${code(no)}` : `已放进衣橱，编号 ${code(no)}`);
+    });
+}
+/* 一键修改链接（Stella 12-02）：Claude 准备好改动，生成 /closet/app/#edit=… 发给 Stella；
+   她用顾问账号打开，先看一眼「改前 → 改后」，点确认才写进去。顾客的口令打不开这个。
+   格式 {c:客人id, ops:[{no:编号, set:{字段…}, img:[图片网址…], lib:true}]}；没有 no 就是新加一件；有 img 就换掉原来的照片；
+   lib:true 同时存一份进商品库（商品库里已有同一件就不重复存）；
+   只存商品库、不给客人：{lib:true, ops:[{set:{cat,sub,brand,name,price,was,link}, img:[…]}]}（没有 c）；was = 原价（打折时有）；
+   商品库里已有的同一件不重复存，但价格 / 原价变了就更新（打折开始或结束，重新点一次链接就行）；
+   sizes = 还有货的尺码（Stella 12-03），写法 "XS S M" 或带件数 "S×2 M×1"；存的那天记在 szd，尺码变了再点一次链接也会更新 */
+const EDIT_KEYS = { cat:"分类", sub:"细分", brand:"品牌", name:"名称", size:"尺码", price:"价格", link:"链接", buy:"状态", wear:"新旧", bought:"买的日期", occasion:"场合", memo:"备注" };
+function pendingEdit(){ try{ return JSON.parse(lsGet("closet_edit")||"null"); }catch(e){ return null; } }
+/* 只存进商品库的链接：同链接或同品牌+名称已经在库里就跳过 */
+const LIB_KEYS = ["cat","sub","brand","name","price","was","sizes","link"];
+function takeLibEdit(e){
+  const key = x => (x.brand||"")+"|"+(x.name||"").toLowerCase();
+  const all = e.ops.map(o => {
+    const set = {}; for(const k of LIB_KEYS) if(o.set && o.set[k] != null) set[k] = String(o.set[k]).slice(0,300);
+    if(set.link) set.link = safeLink(set.link);
+    const img = (Array.isArray(o.img) ? o.img : []).filter(u => /^https:\/\//.test(u)).slice(0,6);
+    return { set, img };
+  }).filter(o => o.set.name || o.set.link);
+  const same = o => state.library.find(l => (o.set.link && l.link===o.set.link) || (o.set.name && key(l)===key(o.set)));
+  const ops = all.filter(o => !same(o));
+  const ups = all.filter(o => same(o)).map(o => { const l = same(o);
+      return { l, price:o.set.price||l.price||"", was:o.set.price ? (o.set.was||"") : (l.was||""), sizes:o.set.sizes!=null ? o.set.sizes : (l.sizes||"") }; })
+    .filter(u => u.price!==(u.l.price||"") || u.was!==(u.l.was||"") || u.sizes!==(u.l.sizes||""));
+  if(!ops.length && !ups.length) return toast("这些已经在商品库里了，价格和尺码也没变");
+  const rows = ops.map(o => `<div class="chg-row new">${o.img[0] ? `<img src="${esc(o.img[0])}" alt="">` : `<span class="eph"></span>`}
+    <span><b>存进商品库</b>${[o.set.brand, o.set.name, o.set.price && "$"+o.set.price.replace(/^\$/,""), o.img.length && `照片 ${o.img.length} 张`].filter(Boolean).map(esc).join("<br>")}</span></div>`).join("");
+  const upRows = ups.map(u => `<div class="chg-row">${u.l.pics[0] ? `<img src="${esc(srcOf(u.l.pics[0]))}" alt="">` : `<span class="eph"></span>`}
+    <span><b>${u.sizes!==(u.l.sizes||"") && u.price===(u.l.price||"") && u.was===(u.l.was||"") ? "改尺码" : "改价格"}</b>${esc([u.l.brand,u.l.name].filter(Boolean).join(" "))}<br>${u.price!==(u.l.price||"")||u.was!==(u.l.was||"") ? esc(priceText(u.l))+" → "+esc(priceText(u))+"<br>" : ""}${u.sizes!==(u.l.sizes||"") ? "尺码："+esc(u.l.sizes||"没记")+" → "+esc(u.sizes||"没货了") : ""}</span></div>`).join("");
+  const skipped = all.length - ops.length - ups.length;
+  sheet(`<h2>存进商品库</h2>${skipped ? `<p class="note">另外 ${skipped} 件已经在商品库里、价格和尺码没变，这次跳过</p>` : ""}<div class="edit-list">${rows}${upRows}</div>
+    <div class="col"><button class="btn" data-s="ok">确认存进商品库</button><button class="btn ghost" data-s="cancel">取消</button></div>`,
+    async (s,bg,close) => {
+      if(s!=="ok") return;
+      close(); toast("正在存…");
+      for(const u of ups){ if(u.sizes!==(u.l.sizes||"")) u.l.szd = today(); u.l.price = u.price; u.l.was = u.was; u.l.sizes = u.sizes; libSave(u.l); }
+      if(ups.length) syncRecsFromLib();
+      let last = null;
+      for(const o of ops){
+        const pics = [];
+        for(const u of o.img){
+          try{ const r = await api("fetch_image", {url:u}, "&client=lib"); Object.assign(state.urls, r.urls); pics.push(r.path); }
+          catch(x){ pics.push(u); }
+        }
+        last = {id:uid(), no:nextLibNo(), created:Date.now(), cat:o.set.cat||"", ...(o.set.sub ? {sub:o.set.sub} : {}), brand:o.set.brand||"", name:o.set.name||"",
+          price:o.set.price||"", ...(o.set.was ? {was:o.set.was} : {}), ...(o.set.sizes ? {sizes:o.set.sizes, szd:today()} : {}), link:o.set.link||"", pics, note:""};
+        state.library.unshift(last); libSave(last);
+      }
+      ops.length===1 && !ups.length ? go({name:"libItem", lid:last.id}) : go({name:"library"});
+      toast([ops.length && `存好了 ${ops.length} 件`, ups.length && `更新了 ${ups.length} 件的价格 / 尺码`].filter(Boolean).join("，"));
+    });
+}
+function takePendingEdit(){
+  const e = pendingEdit(); if(!e) return;
+  lsSet("closet_edit", null);
+  if(!e.c) return takeLibEdit(e);
+  const c = client(e.c);
+  if(!c) return toast("这个修改链接对应的客人不在你的衣橱里");
+  let ops = e.ops.map(o => {
+    const set = {}; for(const k in (o.set||{})) if(k in EDIT_KEYS) set[k] = String(o.set[k] ?? "").slice(0,300);
+    if(set.link) set.link = safeLink(set.link);
+    const img = (Array.isArray(o.img) ? o.img : o.img ? [o.img] : []).filter(u => /^https:\/\//.test(u)).slice(0,6);
+    return { no: +o.no || 0, set, img, lib: !!o.lib, old: o.no ? item(c, +o.no) : null };
+  }).filter(o => !o.no || o.old);
+  if(!ops.length) return toast("修改链接里的编号在这个衣橱里找不到");
+  /* 同一条链接打开两次不重复加：新加的那件衣橱里已经有（同链接或同品牌+名称）、要改的字段都已经是新值，就跳过 */
+  const key = x => (x.brand||"")+"|"+(x.name||"").toLowerCase();
+  const done = o => o.old ? Object.keys(o.set).every(k => String(o.old[k]||"") === o.set[k])
+    : c.items.some(it => (o.set.link && it.link===o.set.link) || (o.set.name && key(it)===key(o.set)));
+  const skipped = ops.filter(done).length;
+  ops = ops.filter(o => !done(o));
+  if(!ops.length) return toast("这条链接里的改动都已经改过了");
+  const rows = ops.map(o => {
+    const before = o.old && pic(o.old) ? `<img src="${esc(pic(o.old))}" alt="">` : `<span class="eph"></span>`;
+    const after = o.img[0] ? `<img src="${esc(o.img[0])}" alt="">` : before;
+    const lines = Object.keys(o.set).filter(k => !o.old || String(o.old[k]||"") !== o.set[k])
+      .map(k => { const v = x => k==="link" ? String(x).replace(/^https?:\/\/(www\.)?([^/]+).*/,"$2") : k==="buy" ? (BUYS.find(b=>b[0]===x)||[,x])[1] : x;
+      return `${EDIT_KEYS[k]}：${o.old && o.old[k] ? `<s>${esc(v(o.old[k]))}</s> → ` : ""}${esc(v(o.set[k]))}`; });
+    if(o.img.length) lines.push(o.old ? `照片换成新的 ${o.img.length} 张` : `照片 ${o.img.length} 张`);
+    if(o.lib) lines.push(`<b class="to-lib">同时存进商品库</b>`);
+    const text = `<span><b>${o.old ? code(o.no)+" 修改" : "新加一件"}</b>${lines.join("<br>") || "没有要改的"}</span>`;
+    return o.old ? `<div class="chg-row">${before}<span>→</span>${after}${text}</div>` : `<div class="chg-row new">${after}${text}</div>`;
+  }).join("");
+  sheet(`<h2>确认修改 · ${esc(c.name)}</h2>${skipped ? `<p class="note">另外 ${skipped} 件之前已经改过了，这次跳过</p>` : ""}<div class="edit-list">${rows}</div>
+    <div class="col"><button class="btn" data-s="ok">确认修改</button><button class="btn ghost" data-s="cancel">取消</button></div>`,
+    async (s,bg,close) => {
+      if(s!=="ok") return;
+      close(); toast("正在改…");
+      const prev = view; view = { ...view, id:c.id };   // 照片传到这位客人的文件夹
+      let last = 0;
+      for(const o of ops){
+        let pics = null;
+        if(o.img.length){
+          pics = [];
+          for(const u of o.img){
+            try{ const r = await api("fetch_image", {url:u}, "&client="+encodeURIComponent(c.id)); Object.assign(state.urls, r.urls); pics.push(r.path); }
+            catch(x){ pics.push(u); }
+          }
+        }
+        let it = o.old;
+        if(it){ Object.assign(it, o.set); if(pics) it.pics = pics; }
+        else { it = { ...newDraft(), ...o.set, pics: pics||[], no: c.nextNo++ }; c.items.push(it); }
+        last = it.no;
+        if(o.lib && !libOf(it)){
+          const l = {id:uid(), no:nextLibNo(), created:Date.now(), cat:it.cat||"", ...(it.sub ? {sub:it.sub} : {}), brand:it.brand||"", name:it.name||"",
+            price:it.price||"", link:it.link||"", pics:[...it.pics], note:"", from:{client:c.name, no:it.no, date:today()}};
+          state.library.unshift(l); libSave(l);
+        }
+      }
+      view = prev;
+      persist(c);
+      if(ops.length===1) go({name:"item", id:c.id, no:last}); else go({name:"closet", id:c.id, tab:"items"});
+      toast(`改好了，${ops.length} 件`);
+    });
+}
+const newDraft = () => ({pics:[], cat:"", brand:"", link:"", occasion:"", memo:"", name:"", size:"", buy:"", wear:"", bought:"", price:""});
+/* 登录不上时的说明页（链接失效 / 登录了但没开通顾问权限） */
+function notice(html, withLogout){
+  $app.innerHTML = `<div class="brand gut"><div class="logo">color muse</div></div><p class="empty gut">${html}</p>`
+    + (withLogout ? `<div class="login gut"><button class="btn ghost" data-act="logout">退出登录</button></div>` : "");
+}
+
+/* Stella：客人列表 */
+function homePage(){
+  const list = state.clients.map(c => {
+    const cover = c.items[c.items.length-1];
+    return `<li><button class="client gut" data-act="open" data-id="${c.id}">
+      <span class="thumb">${cover?`<img src="${pic(cover)}" alt="">`:""}</span>
+      <span><span class="name">${esc(c.name)}</span><br>
+      <span class="meta">${c.items.length} 件单品 · ${c.looks.length} 套穿搭${(c.orders||[]).length?` · <span class="due">待确认收款 ${(c.orders||[]).length}</span>`:""}</span></span>
+      <span class="chev">›</span></button></li>`;
+  }).join("");
+  const L = state.library;
+  const libRow = `<ul class="clients lib-list"><li><button class="client gut" data-act="library">
+      <span class="thumb">${L[0]?`<img src="${srcOf(L[0].pics[0])}" alt="">`:""}</span>
+      <span><span class="name">商品库</span><br><span class="meta">${L.length?`${L.length} 件 · `:""}收藏好看的单品，可以加给别的客人</span></span>
+      <span class="chev">›</span></button></li></ul>`;
+  const due = state.clients.filter(c=>(c.orders||[]).length);
+  return `<div class="brand small gut"><div class="logo">color muse</div><div class="sub">Stella 的客人</div></div>
+    ${due.length?`<p class="note gut due-h">有 ${due.length} 位客人买了套餐，等你确认收款：${due.map(c=>esc(c.name)).join("、")}</p>`:""}
+    ${libRow}${state.clients.length?`<ul class="clients">${list}</ul>`:`<p class="empty">还没有客人，点下面「新客人」开始</p>`}
+    <p class="note gut">${store.kind==="db"?"资料存在网上，手机和电脑打开这个链接看到的是同一份":"本地预览：资料只存在这台设备的浏览器里"}</p>
+    <div class="dock"><div class="in"><button class="btn" data-act="newClient">＋ 新客人</button></div></div>`;
+}
+
+
+/* 日期小工具：显示用 2026.12.02；today() 按本地日期 */
+const fmtD = d => (d||"").replace(/-/g,".");
+const today = () => { const d=new Date(); return new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10); };
+
+/* 套餐（Stella 12-03：客人自己点套餐买，不用顾问「设置套餐」）
+   c.orders = [{id,k,n,price,d}]：客人点了、还没确认收款（客人能写这个字段）
+   c.pkg = {services:[{id,name,total,uses:[…]}], buys:[{d,paid,n,price}]}：顾问点「已收款」后次数加进来（后台只让顾问写 pkg）
+   uses 每一项 = 一次整理：旧的是日期字符串 "2026-11-30"，新的是 {d:日期, n:新增单品件数, l:新增搭配套数}（小结，Stella 12-03） */
+const fmt$ = n => "$" + n.toLocaleString("en-US",{minimumFractionDigits:n%1?2:0,maximumFractionDigits:2});
+const useD = u => typeof u==="string" ? u : u.d;
+const useNum = (u,k) => typeof u==="string" ? 0 : (+u[k]||0);
+/* 套餐页四段（Stella 12-03）：线上选购介绍 → 希望的频率 → 套餐内容（点一个就下单）→ 我的账户 */
+const FREQS = [["2pw","每周两次"],["week","每周一次"],["2week","两周一次"],["month","每月一次"],["6w","一个半月一次"],["2m","两个月一次"],["3m","三个月一次"],["6m","半年一次"]];
+/* s = 加进账户的哪一项服务；线下 $599 / 2 次八八折 / 5 次六六折（Stella 12-03） */
+const ON = "新单品整理", OFF = "线下选购";
+const PLANS = [{k:"1",s:ON,n:1,price:199,off:""},{k:"5",s:ON,n:5,price:875.60,off:"八八折"},{k:"10",s:ON,n:10,price:1313.40,off:"六六折"},
+  {k:"o1",s:OFF,n:1,price:599,off:""},{k:"o2",s:OFF,n:2,price:1054.24,off:"八八折"},{k:"o5",s:OFF,n:5,price:1976.70,off:"六六折"}];
+const svcOf = o => o.s || ON;   // 12-03 之前的订单没有 s，都是新单品整理
+/* 含 13% HST 的合计（Stella 12-03 有 HST 号，Stripe 付款链接收的就是这个数） */
+const withHST = p => Math.round(p*113)/100;
+const planName = n => n===1 ? "单次" : `${n} 次`;
+const planSub = x => x.off ? `${x.off} · 每次 ${fmt$(Math.round(x.price/x.n*100)/100)}` : "按次购买";
+/* Stripe 付款链接（12-03 建，金额含 13% HST，没开自动算税）：确认购买后直接跳去付款；空着就只下单 */
+/* 收到款：次数加进客人账户（c.pkg 只有顾问能写），记进购买记录；via = 付款方式（Stripe 链接下单的没有 via） */
+function creditPlan(c, o, via){
+  const p = c.pkg = c.pkg || {services:[]};
+  let s = p.services.find(x=>x.name===svcOf(o));
+  if(!s) p.services.push(s = {id:uid(), name:svcOf(o), total:0, uses:[]});
+  s.total += o.n; (p.buys = p.buys||[]).push({d:o.d, paid:today(), s:svcOf(o), n:o.n, price:o.price, ...(via?{via}:{})});
+  /* 客人的消息铃铛里放一条：收到款了、加了几次、现在剩几次 */
+  const left = Math.max(0, s.total - s.uses.length);
+  (c.msgs = c.msgs||[]).push({id:uid(), at:Date.now(), text:`${c.name}，你好！已收到你的付款：${svcOf(o)} · ${planName(o.n)}，已加进你的账户，现在「${s.name}」还剩 ${left} 次。`});
+}
+/* 去付款：在同一页打开 Stripe（Stella 12-03：新开页面付到一半不想付了退不回来）。先等订单存好再跳，返回时回到套餐页 */
+function payGo(c, o){
+  const url = PAY[o.k]; if(!url) return;
+  lsSet("closet_back", JSON.stringify({id:c.id, t:Date.now()}));
+  toast("正在打开付款页…");
+  Promise.resolve(persist(c)).then(() => location.assign(url + (url.includes("?")?"&":"?") + "client_reference_id=" + `${c.id}_${o.id}`.replace(/[^\w-]/g,"").slice(0,200)));
+}
+const PAY = {"1":"https://buy.stripe.com/9B67sLdEM5275KI2HH2B201", "5":"https://buy.stripe.com/eVq00jbwE8ej5KIeqp2B202", "10":"https://buy.stripe.com/7sY7sLbwE66bflicih2B204",
+  "o1":"https://buy.stripe.com/3cI9AT7goamrc96eqp2B205", "o2":"https://buy.stripe.com/14AaEXasAeCH7SQ3LL2B206", "o5":"https://buy.stripe.com/eVq9ATcAIdyD4GE0zz2B203"};
+function pkgIntro(){
+  return `<section class="sec gut pkg-top"><h2 class="pkg-title">穿搭提升套餐</h2><p class="sec-p">分为线上和线下两部分：线上衣服选购、线下选购 / 搭配。</p>
+    <p class="sec-p">建议线上线下结合：不忙、有空的时候安排线下，忙的时候用线上。这样你整个衣橱的衣服会越来越合适。</p>
+    <p class="sec-p">衣服放进衣橱满半年，以及之后每满一年，我们都会提醒你检查一下。像牛仔裤、T 恤这类衣服需要定期更换，穿旧了就该换了。</p></section>
+    <section class="sec gut"><h2 class="sec-h">线上衣服选购</h2>
+    <p class="sec-p">每次选购包含三部分：</p>
+    <ol class="steps"><li><b>挑选单品</b>：帮你挑选出适合你的单品。</li><li><b>形成搭配</b>：把新单品和你衣橱里已有的衣服搭配成套，放进「穿搭」。</li><li><b>穿搭灵感</b>：放进一些穿得好看的参考照片，以后你就知道怎么穿。</li></ol>
+    <p class="sec-p">每次约整理 10–15 件单品。</p>
+    <p class="sec-p">折扣季适合的单品较多，建议每周两次；平时可按你想看新单品的节奏设置，建议每周一次。</p>
+    <p class="sec-p">我们按你设定的频率进行，每次从套餐中扣除 1 次。</p></section>`;
+}
+function freqHTML(c){
+  return `<section class="sec gut"><h2 class="sec-h">你希望的频率</h2>
+    <div class="pills">${FREQS.map(([k,t])=>`<button type="button" class="pill" data-act="setFreq" data-f="${k}" aria-pressed="${c.freq===k}">${t}</button>`).join("")}</div>
+    <p class="help">选一个大致的频率，之后可以随时改。</p></section>`;
+}
+function plansHTML(){
+  const group = (svc, title, desc) => `<h3 class="plan-h">${title}</h3>${desc?`<p class="help">${desc}</p>`:""}
+    <div class="plans">${PLANS.filter(x=>x.s===svc).map(x=>`<button type="button" class="plan" data-act="buyPlan" data-k="${x.k}">
+      <span class="plan-n">${planName(x.n)}<small>${planSub(x)}</small></span>
+      <span class="plan-r"><span class="plan-p">${fmt$(x.price)}<small> + HST</small></span><span class="buy">点击购买</span></span></button>`).join("")}</div>`;
+  return `<section class="sec gut"><h2 class="sec-h">套餐内容</h2>
+    ${group(ON, "线上选购 · 新单品整理", "")}
+    ${group(OFF, "线下选购 / 搭配", "包含三部分：① 一次线上初选（粗选单品，不是线上选购那样的精细挑选）② 线下陪你到店里试穿、挑选，约 3–4 小时 ③ 把买到的单品录入你的电子衣橱，并告诉你怎么搭配。")}
+    <p class="help">点一个套餐购买，会加进下面「我的账户」。</p></section>`;
+}
+function pkgBody(c){
+  const p = c.pkg, st = role==="stella", orders = c.orders||[];
+  const ords = orders.map(o=>`<div class="ord"><span>${fmtD(o.d)}</span>
+    <span>${svcOf(o)} · ${planName(o.n)} · ${fmt$(o.price)} + HST<span class="wait">等待确认收款</span></span>
+    <span class="ok">${st?`<button class="btn" data-act="paidOrder" data-oid="${o.id}">已收款</button>`:PAY[o.k]?`<button class="btn" data-act="payOrder" data-oid="${o.id}">去付款</button>`:""}<button class="link" data-act="rmOrder" data-oid="${o.id}">${st?"删掉":"取消"}</button></span></div>`).join("");
+  const svcs = (p ? p.services : []).map(s=>{
+    const u = s.uses.length, left = Math.max(0, s.total-u);
+    const N = s.uses.reduce((t,x)=>t+useNum(x,"n"),0), L = s.uses.reduce((t,x)=>t+useNum(x,"l"),0);
+    /* 每次整理一行：日期 + 小结（新的在上面）；Stella 点一行可以删 */
+    const rows = s.uses.map((x,i)=>({x,i})).sort((a,b)=>useD(b.x).localeCompare(useD(a.x))).map(({x,i})=>{
+      const sum = [useNum(x,"n") && `新增单品 ${useNum(x,"n")} 件${useNum(x,"o")?`（打折 ${useNum(x,"o")} 件）`:""}`, useNum(x,"l") && `新增搭配 ${useNum(x,"l")} 套`].filter(Boolean).join(" · ") || "已用 1 次";
+      const t = st ? `button data-act="rmUse" data-sid="${s.id}" data-i="${i}" aria-label="删掉 ${fmtD(useD(x))} 这次"` : "div";
+      return `<${t} class="use"><span>${fmtD(useD(x))}</span><span>${sum}</span></${t.split(" ")[0]}>`;
+    }).join("");
+    return `<div class="svc">
+      <div class="svc-h"><span class="svc-n">${esc(s.name)}</span><span class="svc-c">已用 <b>${u}</b> / 共 ${s.total} · 剩 <b>${left}</b></span></div>
+      <div class="meter"><i style="width:${s.total?Math.min(100,u/s.total*100):0}%"></i></div>
+      ${N||L?`<div class="tot">累计新增单品 <b>${N}</b> 件 · 新增搭配 <b>${L}</b> 套</div>`:""}
+      ${u?`<div class="uses">${rows}</div>`:`<span class="help">还没用过</span>`}
+      ${st?`<button class="link" data-act="addUse" data-sid="${s.id}">＋ 核销一次（写小结）</button>`:""}</div>`;
+  }).join("");
+  const buys = p && p.buys && p.buys.length ? `<div class="acct-h">购买记录</div><div class="uses">${p.buys.slice().reverse().map(b=>
+    `<div class="use"><span>${fmtD(b.d)}</span><span>${svcOf(b)} · ${planName(b.n)} · ${fmt$(b.price)} + HST${b.via?` · ${esc(b.via)}`:""}</span></div>`).join("")}</div>` : "";
+  const empty = !ords && !svcs ? `<p class="help">还没有购买套餐。点上面的套餐购买。</p>` : "";
+  return pkgIntro() + freqHTML(c) + plansHTML() + `<section class="sec gut acct"><h2 class="sec-h">我的账户</h2>${ords?`<div>${ords}</div>`:""}${svcs}${buys}${empty}
+    ${st?`<button class="link" data-act="addPlanManual">＋ 手动加套餐（现金 / e-Transfer）</button>`:""}</section>`;
+}
+
+/* 消息铃铛（Stella 12-03）：顾问每次核销后自动放一条整理小结。c.msgs=[{id,at,text}]，c.msgSeen=客人最后打开铃铛的时间 */
+const fmtAt = t => { const d=new Date(t); return `${d.getMonth()+1}月${d.getDate()}日 ${String(d.getHours()).padStart(2,"0")}:${String(d.getMinutes()).padStart(2,"0")}`; };
+/* 更换提醒（Stella 12-03）：衣服放进衣橱满半年提醒一次，之后每满一年提醒一次，看看要不要换（牛仔裤、T 恤这类要定期换）。
+   从「买的日期」算，没填就从 it.added（第一次出现在衣橱的那天，打开衣橱时自动补上）算。
+   包和首饰不提醒；推荐还没买的、坏了的不提醒。看过后记在 it.chk（6 / 12 / 24 …，已提醒到第几个月），下一次到点再提醒 */
+const NO_CHK = ["包","项链","耳钉","手链"];
+const owned = it => !ghost(it) && it.buy!=="unsure";
+const monthsSince = d => { const t = new Date(d); if(isNaN(t)) return 0; const n = new Date(); return (n.getFullYear()-t.getFullYear())*12 + n.getMonth()-t.getMonth() - (n.getDate()<t.getDate()?1:0); };
+const dueOf = it => { if(!owned(it) || NO_CHK.includes(it.cat) || it.wear===BROKEN) return 0;
+  const m = monthsSince(it.bought || it.added || ""), done = +it.chk||0;
+  const y = Math.floor(m/12)*12;
+  return y>=12 && done<y ? y : m>=6 && done<6 ? 6 : 0; };
+const dueLabel = n => n===6 ? "半年" : n===12 ? "一年" : ` ${n/12} 年`;
+const dueItems = c => c.items.filter(dueOf);
+function stampAdded(c){ let n=0; c.items.forEach(it=>{ if(owned(it) && !it.bought && !it.added){ it.added=today(); n++; } }); if(n) persist(c); }
+const unread = c => (role==="stella" ? 0 : (c.msgs||[]).filter(m=>m.at>(c.msgSeen||0)).length) + dueItems(c).length;
+function bellHTML(c){
+  const n = unread(c);
+  return `<button class="bell" data-act="msgs" aria-label="消息${n?`，${n} 条新消息`:""}">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/></svg>
+    ${n?`<span class="badge">${n>99?"99+":n}</span>`:""}</button>`;
+}
+
+/* 衣橱 */
+function closetPage(){
+  const c = client(view.id), tab = ["looks","pkg"].includes(view.tab) ? view.tab : "items";
+  stampAdded(c);
+  const head = role==="stella"
+    ? bar(c.name,"home",`${bellHTML(c)}<button data-act="clientMenu">链接</button>`)
+    : demoBand() + bar(`${c.name.replace(/^示例客人\s*/,"")} 的衣橱`, asClient ? "site" : "", bellHTML(c) + (asClient && sb() ? `<button data-act="askLogout">退出</button>` : ""));
+  const tabs = `<nav class="tabs" role="tablist">
+    <button role="tab" aria-selected="${tab==="items"}" data-act="tab" data-tab="items">单品 ${c.items.length}</button>
+    <button role="tab" aria-selected="${tab==="looks"}" data-act="tab" data-tab="looks">穿搭 ${c.looks.length}</button>
+    <button role="tab" aria-selected="${tab==="pkg"}" data-act="tab" data-tab="pkg">套餐</button></nav>`;
+  let body, dock;
+  if(tab==="items"){
+    const n = k => c.items.filter(it=>it.cat===k).length;
+    const f = CATS.includes(view.cat) ? view.cat : "";
+    const inF = f ? c.items.filter(it=>it.cat===f) : c.items;
+    const sf = SUBCATS[f] && (SUBCATS[f].includes(view.sub) || view.sub==="-") ? view.sub : "";
+    const shown = (sf ? inF.filter(it => (subOf(it)||"-")===sf) : inF).slice().sort((x,y)=>(x.buy==="unfit")-(y.buy==="unfit") || y.no-x.no);
+    const nSub = k => inF.filter(it => (subOf(it)||"-")===k).length;
+    const subChips = SUBCATS[f] ? `<div class="pills subcats">${["",...SUBCATS[f],"-"].filter(k=>!k||nSub(k)).map(k=>`<button type="button" class="pill" data-act="subcat" data-sub="${k}" aria-pressed="${k===sf}">${k==="-"?"其他":k||"全部"} <span>${k?nSub(k):inF.length}</span></button>`).join("")}</div>` : "";
+    const side = `<nav class="side" aria-label="类别">${["",...CATS].map(k=>`<button data-act="cat" data-cat="${k}" aria-pressed="${k===f}" class="${k&&!n(k)?"zero":""}">${k||"全部"}<span>${k?n(k):c.items.length}</span></button>`).join("")}</nav>`;
+    /* 「全部」最上面：Stella newly recommend = 还没买的推荐款（以后再买 / 等打折），新的在前（Stella 2026-12-01） */
+    const recs = f ? [] : shown.filter(it=>["suggest","sale"].includes(it.buy||""));
+    const saved = f ? [] : shown.filter(it=>it.buy==="later");
+    const rest = recs.length||saved.length ? shown.filter(it=>!recs.includes(it) && !saved.includes(it)) : shown;
+    const group = (title, sub, its) => its.length ? `<div class="rec-h"><b>${title}</b><span>${sub} · ${its.length} 件</span></div>
+      <div class="grid two">${its.map(it=>tileHTML(c,it.no,"item")).join("")}</div>` : "";
+    const recBox = recs.length||saved.length ? group("Stella newly recommend","最新清单",recs) + group("Save for later","喜欢，还没买",saved)
+      + `<div class="rec-h"><b>衣橱</b><span>${rest.length} 件</span></div>` : "";
+    body = `<div class="split">${side}<div class="main">${aiStrip(c)}${subChips}${shown.length
+      ? `${recBox}<div class="grid two">${rest.map(it=>tileHTML(c,it.no,"item")).join("")}</div>`
+      : `<p class="empty gut">${c.items.length?`还没有${esc(sf&&sf!=="-"?sf:f)}。`:"衣橱还是空的。<br>点下面「加一件」开始。"}</p>`}</div></div>`;
+    dock = `<button class="btn" data-act="newItem">＋ 加一件</button>${role==="stella"?`<button class="btn quiet" data-act="libFor">从商品库加</button>`:""}`;
+  } else if(tab==="pkg"){
+    body = pkgBody(c);
+    dock = "";
+  } else {
+    const sc = SCENES[view.scene] ? view.scene : "";
+    const nS = k => c.looks.filter(l=>l.scenes.includes(k)).length;
+    const shownL = sc ? c.looks.filter(l=>l.scenes.includes(sc)) : c.looks;
+    const chips = `<div class="pills scenes gut">${["",...Object.keys(SCENES)].map(k=>`<button type="button" class="pill" data-act="scene" data-scene="${k}" aria-pressed="${k===sc}">${k||"全部"} <span>${k?nS(k):c.looks.length}</span></button>`).join("")}</div>`;
+    body = c.looks.length
+      ? chips + (shownL.length ? `<div class="looks">${shownL.map(l=>lookCard(c,l)).join("")}</div>`
+          : `<p class="empty gut">${esc(sc)}还没有穿搭。</p>`)
+      : `<p class="empty gut">还没有穿搭。<br>选几件单品拼成一套，或上传一张穿搭照片。</p>`;
+    dock = `<button class="btn" data-act="newLook">＋ 加一套穿搭</button>`;
+  }
+  return head + tabs + body + (dock ? `<div class="dock"><div class="in">${dock}</div></div>` : "");
+}
+
+/* 单品详情 */
+/* 穿搭列表里的一套：上面场合 + 编号，下面单品横排（穿搭页和单品详情的「穿搭」共用） */
+const lookCard = (c,l) => `<div class="look-card" role="button" tabindex="0" data-act="look" data-lid="${l.id}">
+  <div class="look-cap gut">${sceneOf(l)?`<b>${esc(sceneOf(l))}</b> · `:""}${lookNos(c,l).map(code).join(" + ")||"还没标单品"}${(seasonOf(l)||tempOf(l))?`<br>${esc([seasonOf(l), tempOf(l)].filter(Boolean).join(" · "))}`:""}</div>
+  <div class="look-row">${l.photo?`<span class="tile"><img src="${srcOf(l.photo)}" alt="穿搭照片" loading="lazy"></span>`:""}${lookNos(c,l).map(n=>tileHTML(c,n,"",true)).join("")}</div></div>`;
+/* 单品详情底下「穿搭」：点开看所有用到这件的穿搭（Stella 12-02） */
+function itemLooks(c,it){
+  const L = c.looks.filter(l=>l.nos.includes(it.no));
+  return `<details class="item-looks"${view.looksOpen?" open":""}><summary class="gut"><span>穿搭</span><span>${L.length?`${L.length} 套`:"还没有"}</span></summary>
+    ${L.length ? `<div class="looks">${L.map(l=>lookCard(c,l)).join("")}</div>` : `<p class="empty gut">还没有用到这件的穿搭。</p>`}</details>`;
+}
+function itemPage(){
+  const c = client(view.id), it = item(c,view.no);
+  const link = safeLink(it.link), n = it.pics.length;
+  return demoBand() + bar(`编号 ${code(it.no)}`,"backCloset") +
+    `<div class="car-wrap"><div class="car" id="car">${it.pics.map((p,i)=>`<div class="slide"><img src="${srcOf(p)}" alt="编号 ${code(it.no)} 第 ${i+1} 张，点一下放大" data-act="zoom" data-i="${i}"></div>`).join("")}</div>
+      ${n>1?`<span class="car-n" id="carN">1 / ${n}</span>`:""}</div>
+    <div class="info gut">
+      <div class="big">${code(it.no)}</div>
+      ${(it.brand||it.name)?`<div class="sub">${esc([it.brand,it.name].filter(Boolean).join(" · "))}</div>`:""}
+      ${aiBusy(it)?`<div class="ai-note">AI 正在后台找官网图和货号，找好了会自动补上，可以先退出去做别的${aiProg(it.ai, aiLink_(it))}</div>`:""}
+      ${buyBox(it)}
+      <div class="row"><span>类别</span><span>${esc(catText(it)||"没选")}</span></div>
+      <div class="row"><span>品牌</span><span>${esc(it.brand||"没填")}</span></div>
+      <div class="row"><span>货号 / 产品名称</span><span>${esc(it.name||"没填")}</span></div>
+      <div class="row"><span>尺码</span><span>${esc(it.size||"没填")}</span></div>
+      <div class="row"><span>价格</span><span>${esc(priceText(it))}</span></div>
+      ${it.sizes && ["suggest","sale","later"].includes(it.buy||"") ? `<div class="row"><span>还有的尺码${it.szd?`（${esc(fmtD(it.szd))}）`:""}</span><span>${esc(it.sizes)}</span></div>` : ""}
+      ${it.bought?`<div class="row"><span>购买日期</span><span>${esc(it.bought)}<span class="days">${daysSince(it.bought)?`买了 ${daysSince(it.bought)} 天`:"今天买的"}</span></span></div>`:""}
+      <div class="row"><span>新旧程度</span>${it.wear
+        ? `<button class="fill${it.wear===BROKEN?" alert":""}" data-act="wearSheet">${esc(it.wear)}</button>`
+        : `<button class="fill" data-act="wearSheet">没填，点这里选</button>`}</div>
+      <div class="row"><span>购买链接</span>${link?`<a class="link" href="${esc(link)}" target="_blank" rel="noopener">打开官网 ↗</a>`:`<span style="color:var(--muted)">没填</span>`}</div>
+      ${it.occasion?`<div class="row"><span>穿搭场合</span><span>${esc(it.occasion)}</span></div>`:""}
+      ${it.memo?`<div class="row stack"><span>备注</span><span class="memo">${esc(it.memo)}</span></div>`:""}
+      <div class="edit-row"><button class="btn" data-act="editItem">修改这件</button>${role!=="stella"?"":libOf(it)
+        ? `<button class="btn quiet" data-act="libItem" data-lid="${libOf(it).id}">已在商品库，点开看</button>`
+        : `<button class="btn quiet" data-act="libSave">存进商品库</button>`}<button class="link danger" data-act="delItem">删除这件</button></div>
+    </div>` + itemLooks(c,it);
+}
+
+/* 商品库：按来源分（看购买链接是哪家店的网站），每家店里再按类别分；Stella 12-03：Andrews 的、HR 的分开，方便按店发给客人 */
+const SRCS = [["andrews","Andrews",/(^|\.)andrewsco\.com$/i],["hr","Holt Renfrew",/(^|\.)holtrenfrew\.com$/i],["aritzia","Aritzia",/(^|\.)aritzia\.com$/i],["tnt","TNT",/(^|\.)tntfashion\.ca$/i]];
+/* 打折：有原价且原价比现价高。价格写法 "249" / "$249" / "1,345" 都认 */
+const num = v => parseFloat(String(v||"").replace(/[^\d.]/g,"")) || 0;
+const onSale = l => num(l.was) > num(l.price) && num(l.price) > 0;
+const offPct = l => Math.round((1-num(l.price)/num(l.was))*100);
+/* 格子下面：还有的尺码、价格（打折时划掉原价）、右下角 -xx%（商品库和客人还没买的单品一样） */
+const shopTags = l => `${l.sizes?`<span class="szs">${esc(l.sizes)}</span>`:""}${l.price?`<span class="pr">${esc(/^\d/.test(l.price)?"$"+l.price:l.price)}${onSale(l)?`<s>$${esc(String(l.was).replace(/^\$/,""))}</s>`:""}</span>`:""}${onSale(l)?`<span class="off">-${offPct(l)}%</span>`:""}`;
+const priceText = l => !l.price ? "没填" : (/^\d/.test(l.price) ? "$"+l.price : l.price) + (onSale(l) ? `（原价 $${String(l.was).replace(/^\$/,"")}，${offPct(l)}% off）` : "");
+/* 来源多了一排放不下：把选中的那家滚到看得见的位置 */
+const srcIntoView = () => { const nav = document.querySelector(".lib-src"), on = nav && nav.querySelector('[aria-selected="true"]'); if(on) nav.scrollLeft += on.getBoundingClientRect().left - nav.getBoundingClientRect().left - (nav.clientWidth - on.offsetWidth)/2; };
+const shopOf = l => { let h=""; try{ h = new URL(l.link).hostname; }catch(e){} const s = SRCS.find(x=>x[2].test(h)); return s ? s[0] : "other"; };
+/* 商品库：列表（view.for = 正在给哪位客人挑）；顾问在客人衣橱里总能看到「从商品库加」，空的时候这里告诉她怎么存（Stella 12-02） */
+function libraryPage(){
+  const forC = view.for ? client(view.for) : null, all = state.library;
+  const srcs = [["","全部"], ...SRCS.map(x=>[x[0],x[1]]), ["other","其他"]].filter(([k])=>k!=="other" || all.some(l=>shopOf(l)==="other"));
+  const src = srcs.some(([k])=>k===view.src) ? view.src : "";
+  const L = src ? all.filter(l=>shopOf(l)===src) : all;
+  const n = k => L.filter(l=>l.cat===k).length, f = CATS.includes(view.cat) ? view.cat : "";
+  const shown = f ? L.filter(l=>l.cat===f) : L;
+  const tabs = `<nav class="tabs lib-src" role="tablist" aria-label="来源">${srcs.map(([k,t])=>{ const c = k ? all.filter(l=>shopOf(l)===k).length : all.length;
+    return `<button role="tab" aria-selected="${k===src}" data-act="libSrc" data-src="${k}" class="${c?"":"zero"}">${t} ${c}</button>`; }).join("")}</nav>`;
+  const side = `<nav class="side" aria-label="类别">${["",...CATS].map(k=>`<button data-act="libCat" data-cat="${k}" aria-pressed="${k===f}" class="${k&&!n(k)?"zero":""}">${k||"全部"}<span>${k?n(k):L.length}</span></button>`).join("")}</nav>`;
+  /* 多选（Stella 12-03）：view.pick = 选中的 id，换来源 / 类别时保留，可以从几个商品库一起选 */
+  const pick = view.pick;
+  const tile = l=>`<button class="tile${pick&&pick.includes(l.id)?" sel":""}" data-act="${pick?"libTog":"libItem"}" data-lid="${l.id}"${pick?` aria-pressed="${pick.includes(l.id)}"`:""}>${pick?`<span class="ck" aria-hidden="true">${pick.includes(l.id)?"✓":""}</span>`:""}<img src="${srcOf(l.pics[0])}" alt="${esc([l.brand,l.name].filter(Boolean).join(" ")||"单品")}" loading="lazy">${(l.no||l.brand)?`<span class="num">${l.no?code(l.no):""}${brandTag(l)}</span>`:""}${shopTags(l)}</button>`;
+  /* 打折的放上面、不打折的放下面（Stella 12-03）；一件打折的都没有就不分段 */
+  const sale = shown.filter(onSale), full = shown.filter(l=>!onSale(l));
+  const tiles = sale.length
+    ? `<h3 class="lib-h">打折 ${sale.length}</h3><div class="grid two">${sale.map(tile).join("")}</div>` + (full.length ? `<h3 class="lib-h">原价 ${full.length}</h3><div class="grid two">${full.map(tile).join("")}</div>` : "")
+    : `<div class="grid two">${full.map(tile).join("")}</div>`;
+  const where = [src ? srcs.find(([k])=>k===src)[1] + " 里" : "", f].join("");
+  const dock = pick ? `<div class="dock"><div class="in"><span class="count">已选 ${pick.length} 件</span><button class="btn" data-act="libAddMany"${pick.length?"":" disabled"}>${forC?`加给 ${esc(forC.name)}`:"加给客人"}</button></div></div>` : "";
+  return bar("商品库", forC ? "libBackClient" : "home", all.length ? `<button data-act="libPickMode">${pick?"取消":"多选"}</button>` : "") +
+    (forC ? `<div class="lib-for gut">正在给 <b>${esc(forC.name)}</b> 挑</div>` : "") +
+    (all.length ? tabs + `<div class="split">${side}<div class="main">${shown.length ? tiles : `<p class="empty gut">${esc(where||"这里")}还没有东西。</p>`}</div></div>`
+      : `<p class="empty gut">商品库还是空的。<br>在客人衣橱里点开一件，<br>点「存进商品库」就会放到这里。</p>`) + dock;
+}
+/* 商品库：一件的详情 */
+function libItemPage(){
+  const l = lib(view.lid), forC = view.for ? client(view.for) : null;
+  const link = safeLink(l.link), n = l.pics.length, fr = l.from || {};
+  return bar(l.brand || "商品库","libBack") +
+    `<div class="car-wrap"><div class="car" id="car">${l.pics.map((p,i)=>`<div class="slide"><img src="${srcOf(p)}" alt="第 ${i+1} 张，点一下放大" data-act="zoom" data-i="${i}"></div>`).join("")}</div>
+      ${n>1?`<span class="car-n" id="carN">1 / ${n}</span>`:""}</div>
+    <div class="info gut">
+      ${(l.brand||l.name)?`<div class="sub">${esc([l.brand,l.name].filter(Boolean).join(" · "))}</div>`:""}
+      ${l.no?`<div class="row"><span>商品库编号</span><span>${code(l.no)}</span></div>`:""}
+      <div class="row"><span>类别</span><span>${esc(l.cat||"没选")}</span></div>
+      <div class="row"><span>品牌</span><span>${esc(l.brand||"没填")}</span></div>
+      <div class="row"><span>货号 / 产品名称</span><span>${esc(l.name||"没填")}</span></div>
+      <div class="row"><span>价格</span><span>${esc(priceText(l))}</span></div>
+      <div class="row"><span>还有的尺码${l.szd?`（${esc(fmtD(l.szd))}）`:""}</span><span>${l.sizes?esc(l.sizes):`<span style="color:var(--muted)">没记</span>`}</span></div>
+      <div class="row"><span>购买链接</span>${link?`<a class="link" href="${esc(link)}" target="_blank" rel="noopener">打开官网 ↗</a>`:`<span style="color:var(--muted)">没填</span>`}</div>
+      ${fr.client?`<div class="row"><span>从哪存的</span><span>${esc(fr.client)} 的 ${code(fr.no)} · ${esc(fmtD(fr.date))}</span></div>`:""}
+      <div class="row stack"><span>备注</span><span class="memo">${l.note?esc(l.note):`<span style="color:var(--muted)">没写</span>`}</span></div>
+      <div class="edit-row">${forC
+        ? `<button class="btn" data-act="libAdd" data-to="${forC.id}">加给 ${esc(forC.name)}</button>`
+        : `<button class="btn" data-act="libAddPick">加给客人</button>`}
+        <button class="btn quiet" data-act="libNote">${l.note?"改备注":"写备注"}</button>
+        <button class="link danger" data-act="libDel">从商品库删掉</button></div>
+    </div>`;
+}
+/* 商品库的一件加进客人衣橱：新编号，显示 Buy later；尺码等客人的情况再填 */
+function pushFromLib(l, cl){
+  const no = cl.nextNo++;
+  /* 商品库的原版搬过去：细分、原价（打折）、还有的尺码一起带上（Stella 12-03：客人也要看到打几折、有什么码） */
+  cl.items.push({no, pics:[...l.pics], cat:l.cat||"", ...(l.sub ? {sub:l.sub} : {}), brand:l.brand||"", name:l.name||"", link:l.link||"", price:l.price||"",
+    ...(l.was ? {was:l.was} : {}), ...(l.sizes ? {sizes:l.sizes, szd:l.szd||today()} : {}),
+    size:"", buy:"suggest", wear:"", bought:"", occasion:"", memo:""});
+  return no;
+}
+/* 多选的几件一起加：客人已经有的跳过 */
+function addManyFromLib(ls, cl){
+  const fresh = ls.filter(l => !cl.items.some(it=>sameThing(l,it)));
+  fresh.forEach(l => pushFromLib(l, cl));
+  if(fresh.length) persist(cl);
+  const skip = ls.length - fresh.length;
+  go({name:"closet", id:cl.id, tab:"items"});
+  toast([fresh.length ? `已加给 ${cl.name} ${fresh.length} 件` : "", skip ? `${skip} 件她已经有了，跳过` : ""].filter(Boolean).join("，"));
+}
+function addFromLib(l, cl){
+  const go2 = () => {
+    const no = pushFromLib(l, cl);
+    persist(cl);
+    if(view.for) go({name:"closet", id:cl.id, tab:"items"}); else render();
+    toast(`已加给 ${cl.name}，编号 ${code(no)}`);
+  };
+  const dup = cl.items.find(it=>sameThing(l,it));
+  dup ? ask(`${cl.name} 已经有这件了`, `衣橱里的 ${code(dup.no)} 就是它。还要再加一件吗？`, "再加一件", go2) : go2();
+}
+/* 从客人衣橱拿掉一件：穿搭里也拿掉，空了的穿搭（没照片）一起删 */
+function removeItem(c, it){
+  c.items = c.items.filter(x=>x!==it);
+  c.looks.forEach(l=>l.nos=l.nos.filter(x=>x!==it.no));
+  c.looks = c.looks.filter(l=>l.photo || l.nos.length);
+}
+let libFrom = null;   // 点开商品库一件前在哪一页、滚到哪（‹ 回到那里）
+
+/* 还没买 / 待确认的单品：详情页顶上的状态和按钮 */
+function buyBox(it){
+  const b = it.buy||"";
+  if(b==="later") return `<div class="status"><span>Save for later：喜欢，还没买。买了点「我买了」，就正式放进衣橱。</span>
+    <div class="acts"><button class="btn" data-act="bought">我买了</button></div></div>`;
+  if(b==="suggest"||b==="sale") return `<div class="status"><span>${b==="sale"?"等打折再买。":"以后再买（Buy later）。"}买了点下面，外框就会去掉。</span>
+    <div class="acts"><button class="btn" data-act="bought">我买了</button></div></div>`;
+  if(b==="unsure") return `<div class="status"><span>这件买了没有？请确认一下。</span>
+    <div class="acts"><button class="btn" data-act="bought">买了</button><button class="btn ghost" data-act="notBought">没买</button></div></div>`;
+  if(b==="unfit") return `<div class="status"><span>没买：不合适。留着做记录，排在衣橱最后。</span>
+    <button class="link" data-act="bought">其实买了</button></div>`;
+  return "";
+}
+
+/* 穿搭详情 */
+function lookPage(){
+  const c = client(view.id), l = c.looks.find(x=>x.id===view.lid);
+  return demoBand() + bar(l.note || sceneOf(l) || "穿搭","backLooks") +
+    (l.photo?`<div class="ph"><img src="${srcOf(l.photo)}" alt="穿搭照片"></div>`:"") +
+    `<div class="info gut">
+      <div class="big">${lookNos(c,l).map(code).join(" + ") || "—"}</div>
+      ${sceneOf(l)?`<div class="row"><span>场合</span><span>${esc(sceneOf(l))}</span></div>`:""}
+      ${seasonOf(l)?`<div class="row"><span>季节</span><span>${esc(seasonOf(l))}</span></div>`:""}
+      ${tempOf(l)?`<div class="row"><span>适合温度</span><span>${esc(tempOf(l))}</span></div>`:""}
+      <div class="row stack"><span>用到的单品</span>
+        ${l.nos.length?`<div class="strip">${lookNos(c,l).map(n=>tileHTML(c,n,"item",true)).join("")}</div>`:`<span style="color:var(--muted);font-size:14px">还没标</span>`}
+      </div>
+      <div class="edit-row"><button class="btn" data-act="editLook">修改这套</button><button class="link danger" data-act="delLook">删除这套</button></div>
+    </div>`;
+}
+
+/* 加 / 改单品 */
+function upBox(key, label, help){
+  const v = draft[key];
+  return `<button class="up ${v?"has":""}" data-act="pick" data-key="${key}" type="button">
+    ${v?`<img src="${srcOf(v)}" alt="${label}"><span class="x">换一张</span>`:`<b>＋</b><span>${label}</span><span class="help">${help}</span>`}
+  </button>`;
+}
+/* 单品的多张图：第一张是封面；每张可以往前 / 往后挪，或直接设为封面 */
+function picsField(){
+  const n = draft.pics.length;
+  return `<div class="ups three">${draft.pics.map((p,i)=>`<div class="up has"><img src="${srcOf(p)}" alt="第 ${i+1} 张">
+      <span class="pic-no">${i+1}</span>
+      <button type="button" class="crop-btn" data-act="cropPic" data-i="${i}" aria-label="裁剪第 ${i+1} 张">裁剪</button>
+      <button type="button" class="x del" data-act="rmPic" data-i="${i}" aria-label="删掉第 ${i+1} 张">×</button>
+      <div class="reorder">
+        <button type="button" data-act="movePic" data-i="${i}" data-d="-1" aria-label="第 ${i+1} 张往前挪"${i===0?" disabled":""}>‹</button>
+        ${i===0?`<span class="cover">封面</span>`:`<button type="button" class="cover-btn" data-act="coverPic" data-i="${i}">设为封面</button>`}
+        <button type="button" data-act="movePic" data-i="${i}" data-d="1" aria-label="第 ${i+1} 张往后挪"${i===n-1?" disabled":""}>›</button>
+      </div></div>`).join("")}
+    <button class="up" type="button" data-act="addPics"><b>＋</b><span>加图</span><span class="help">可一次选多张</span></button></div>
+    ${n?`<p class="help">${n>1?"按 ‹ › 调顺序，第 1 张是封面。":""}点「裁剪」可以截掉不要的部分。</p>`:""}`;
+}
+function itemForm(){
+  const c = client(view.id), editing = !!draft.no;
+  return demoBand() + bar(editing?`修改 ${code(draft.no)}`:"加一件","cancelForm") +
+  `<form class="form gut" id="f" novalidate>
+    <div class="next-no">${editing?"编号":"这件会编为"} <b>${code(editing?draft.no:c.nextNo)}</b></div>
+    ${sb()?`<div class="ai-box"><b>AI 帮你填</b><span>拍一张衣服、一张吊牌，或者粘贴商品链接，AI 会在后台找官网图、品牌和货号，这件先放进衣橱，你可以接着加下一件，找好了自动补上。</span>
+      <div class="acts"><button type="button" class="btn ghost" data-act="aiPhoto">拍衣服和吊牌</button><button type="button" class="btn ghost" data-act="aiLink">粘贴商品链接</button></div></div>`:""}
+    ${sb() && role!=="stella" && !editing?`<p class="help">不想自己填，也可以把衣服和吊牌的照片发给 Stella，Stella 会帮你整理好放进衣橱。</p>`:""}
+    <div class="field"><span class="lab">照片（至少一张：官网图、客人穿着的照片都可以）</span>${picsField()}</div>
+    <div class="field"><span class="lab">类别</span>
+      <div class="pills">${CATS.map(k=>`<button type="button" class="pill" data-act="setCat" data-cat="${k}" aria-pressed="${draft.cat===k}">${k}</button>`).join("")}</div>
+      ${SUBCATS[draft.cat]?`<div class="pills sub" aria-label="${draft.cat}细分">${SUBCATS[draft.cat].map(k=>`<button type="button" class="pill" data-act="setItemSub" data-sub="${k}" aria-pressed="${subOf(draft)===k}">${k}</button>`).join("")}</div>`:""}</div>
+    <div class="field"><span class="lab">购买状态（以后再买、等打折的在衣橱里加一圈外框；不合适的显示灰色）</span>
+      <div class="pills">${BUYS.map(([k,t])=>`<button type="button" class="pill" data-act="setBuy" data-buy="${k}" aria-pressed="${(draft.buy||"")===k}">${t}</button>`).join("")}</div></div>
+    <div class="field"><label for="f-brand">品牌</label><input type="text" id="f-brand" list="brands" placeholder="比如：Aritzia" value="${esc(draft.brand)}" autocomplete="off">
+      <datalist id="brands">${[...new Set(state.clients.flatMap(x=>x.items.map(i=>i.brand)).filter(Boolean))].map(b=>`<option value="${esc(b)}">`).join("")}</datalist></div>
+    <div class="field"><label for="f-name">货号 / 产品名称（可不填）</label><input type="text" id="f-name" placeholder="比如：129822 或 驼色大衣" value="${esc(draft.name)}" autocomplete="off"></div>
+    <div class="field"><span class="lab">尺码</span>
+      <div class="pills">${SIZES.map(k=>`<button type="button" class="pill" data-act="setSize" data-size="${k}" aria-pressed="${draft.size===k}">${k}</button>`).join("")}</div>
+      <input type="text" id="f-size" aria-label="其他尺码" placeholder="其他尺码，比如鞋码 37、裤子 26" value="${SIZES.includes(draft.size)?"":esc(draft.size)}" autocomplete="off"></div>
+    <div class="field"><label for="f-date">购买日期（可不填，方便 price match）</label><input type="date" id="f-date" value="${esc(draft.bought||"")}" max="${today()}"></div>
+    <div class="field"><label for="f-price">价格（加元，可不填；官网价或吊牌价）</label><input type="text" id="f-price" inputmode="decimal" placeholder="比如：650（美元写 US$650）" autocomplete="off" value="${esc(draft.price||"")}"></div>
+    <div class="field"><span class="lab">新旧程度</span>
+      <div class="pills">${WEARS.map(k=>`<button type="button" class="pill" data-act="setWear" data-wear="${k}" aria-pressed="${draft.wear===k}">${k}</button>`).join("")}</div></div>
+    <div class="field"><label for="f-link">购买链接（可不填）</label><input type="url" id="f-link" inputmode="url" placeholder="粘贴官网链接" value="${esc(draft.link)}"></div>
+    <div class="field"><span class="lab">穿搭场合（可多选）</span>
+      <div class="pills">${[...OCCS, ...occList(draft.occasion).filter(k=>!OCCS.includes(k))].map(k=>`<button type="button" class="pill" data-act="setOcc" data-occ="${esc(k)}" aria-pressed="${occList(draft.occasion).includes(k)}">${esc(k)}</button>`).join("")}</div></div>
+    <div class="field"><label for="f-memo">备注（可不填）</label><textarea id="f-memo" rows="3" placeholder="要注意的地方">${esc(draft.memo)}</textarea></div>
+  </form>
+  <div class="dock"><div class="in">${micBtn()}<button class="btn" data-act="saveItem">${editing?"保存":"放进衣橱"}</button></div></div>`;
+}
+/* AI 助手（Stella 2026-12-02）：官网图放前面，客人自己拍的放最后；空着的字段才填，填过的不动 */
+const AI_ERR = { ai_limit:"今天 AI 用得太多了，明天再试", ai_busy:"AI 今天太忙了，明天再试", bad_link:"这个链接打不开，检查一下",
+  not_found:"AI 没找到这件，可以自己填" };
+/* AI 在后台找（Stella 12-02：等 20 秒到 1 分钟什么都干不了）：点了就先把这件放进衣橱、回到衣橱，可以接着加下一件；
+   找到后自动补上（官网图放前面，空着的字段才填）。it.ai = 开始找的时间，超过 3 分钟就不再显示「AI 在找」（比如中途关了页面） */
+const AI_WAIT = 3*60e3;
+/* 进度（Stella 12-03：AI 帮你填不快，退出去也要能看到进度）：AI 不会报进度，按一般要 20 秒到 1 分钟估算，
+   最多到 95%，找好了才到 100%。这一页正在找的记在 aiRun（按开始时间）；关掉网页再打开，it.aiq 记着找什么，会接着找 */
+const aiRun = new Set();
+const aiBusy = it => !!it.ai && (aiRun.has(it.ai) || Date.now()-it.ai < AI_WAIT);
+function aiStage(start, link){
+  const t = Math.max(0, (Date.now()-start)/1e3);
+  const pct = Math.min(95, Math.round(100*(1-Math.exp(-t/25))));
+  const step = t<5 ? (link ? "打开商品链接" : "读照片和吊牌") : t<30 ? "在网上找这件" : t<55 ? "下载官网图" : "快好了，再等一下";
+  return { pct, text:`${step} ${pct}%` };
+}
+const aiLink_ = it => it.aiq && it.aiq.action==="ai_link" ? 1 : 0;
+const aiProg = (start, link) => { const g = aiStage(start, link);
+  return `<span class="ai-p" data-ai="${start}" data-k="${link}"><em>${g.text}</em><span class="ai-bar"><i style="width:${g.pct}%"></i></span></span>`; };
+setInterval(() => document.querySelectorAll("[data-ai]").forEach(el => {
+  const g = aiStage(+el.dataset.ai, el.dataset.k==="1");
+  const t = el.querySelector("em"), b = el.querySelector(".ai-bar i");
+  if(t) t.textContent = g.text; if(b) b.style.width = g.pct+"%";
+}), 1000);
+/* 这一页正在找的（在别的页面也看得到）*/
+const aiJobs = () => state.clients.flatMap(c => c.items.filter(it => it.ai && aiRun.has(it.ai)).map(it => ({c, it})));
+function aiPill(){
+  const js = aiJobs(); if(!js.length) return "";
+  if(view.name==="itemForm" || view.name==="lookForm") return "";
+  if(view.name==="closet" && (view.tab||"items")==="items" && js.every(j => j.c.id===view.id)) return "";
+  if(view.name==="item" && js.length===1 && js[0].c.id===view.id && js[0].it.no===view.no) return "";
+  const j = js.reduce((a,b) => b.it.ai > a.it.ai ? b : a);
+  return `<button class="ai-pill" data-act="aiGo" data-id="${j.c.id}">AI 在找 ${js.length} 件 ›${aiProg(j.it.ai, aiLink_(j.it))}</button>`;
+}
+function aiStrip(c){
+  const its = c.items.filter(aiBusy); if(!its.length) return "";
+  return `<div class="ai-strip"><div><b>AI 正在帮你找 ${its.length} 件</b><br>可以先做别的，退出去也行，找好了会自动补上官网图和品牌</div>
+    ${its.map(it => `<button data-act="item" data-no="${it.no}">${pic(it)?`<img src="${pic(it)}" alt="">`:`<span class="ph"></span>`}<span>编号 ${code(it.no)}${aiProg(it.ai, aiLink_(it))}</span></button>`).join("")}</div>`;
+}
+function aiFill(x, r){
+  x.pics = [...r.pics, ...x.pics.filter(p=>!r.pics.includes(p))];
+  if(!x.brand) x.brand = r.brand;
+  if(!x.name) x.name = [r.name, r.color && !(r.name||"").includes(r.color) ? r.color : ""].filter(Boolean).join(" ");
+  if(!x.cat && CATS.includes(r.cat)) x.cat = r.cat;
+  if(!x.price) x.price = r.price;
+  if(!x.link) x.link = r.link;
+}
+function runAI(action, body, own){
+  const c = client(view.id), cid = c.id, editing = !!draft.no;
+  const no = editing ? draft.no : c.nextNo++;
+  const it = { ...draft, pics:[...draft.pics, ...own.filter(p=>!draft.pics.includes(p))], ai:Date.now(), aiq:{action, body, by:role}, no };
+  if(editing) Object.assign(item(c,no), it); else c.items.push(it);
+  persist(c);
+  aiRun.add(it.ai);
+  go(editing ? {name:"item", id:cid, no} : {name:"closet", id:cid, tab:"items"});
+  toast(`${code(no)} 交给 AI 在后台找，可以先做别的`);
+  startAI(cid, no, it.ai, it.aiq);
+}
+function startAI(cid, no, t0, q){
+  aiRun.add(t0);
+  const done = (r, err) => {
+    aiRun.delete(t0);
+    const cc = client(cid), x = cc && item(cc,no); if(!x || x.ai!==t0){ refresh(); return; }
+    delete x.ai; delete x.aiq;
+    if(r){ Object.assign(state.urls, r.urls||{}); aiFill(x, r); }
+    persist(cc);
+    if(view.name==="itemForm" && view.id===cid && draft.no===no){ readItemForm(); delete draft.ai; delete draft.aiq; if(r) aiFill(draft, r); const y=scrollY; render(); scrollTo(0,y); }
+    else refresh();
+    toast(r ? (r.pics.length ? `${code(no)} 找好了，放了 ${r.pics.length} 张官网图` : `${code(no)} 找到了品牌和名称，没有官网图`)
+            : `${code(no)} ${AI_ERR[err] || "AI 没找到"}，点开自己补`);
+  };
+  api(q.action, q.body, "&client="+encodeURIComponent(cid)).then(r => done(r), e => done(null, e && e.code));
+}
+/* 打开衣橱时：上次没找完就关了网页的，接着找（只接自己点的；一件最多再接 2 次，超过一天的不接了） */
+function resumeAI(){
+  let n = 0;
+  for(const c of state.clients){
+    if(role==="client" && c.id!==me) continue;
+    let dirty = false;
+    for(const it of c.items){
+      if(!it.ai || !it.aiq || aiRun.has(it.ai) || (it.aiq.by||"client")!==role) continue;
+      dirty = true;
+      if((it.aiq.n||0)>=2 || Date.now()-it.ai > 864e5){ delete it.ai; delete it.aiq; continue; }
+      it.ai = Date.now(); it.aiq.n = (it.aiq.n||0)+1;
+      startAI(c.id, it.no, it.ai, it.aiq); n++;
+    }
+    if(dirty) persist(c);
+  }
+  if(n){ refresh(); toast(`上次还没找完的 ${n} 件，AI 接着在找`); }
+}
+
+/* 弹层里填几个小字段（日期、金额、件数…） */
+function formSheet(title, fields, okLabel, onOk){
+  sheet(`<h2>${esc(title)}</h2>${fields.map(f=>`<div class="field"><label for="fs-${f.id}">${esc(f.label)}</label>
+      <input type="${f.type||"text"}" id="fs-${f.id}" value="${esc(f.value||"")}" placeholder="${esc(f.ph||"")}" ${f.type==="number"?'inputmode="decimal" min="0" step="any"':""} autocomplete="off"></div>`).join("")}
+    <div class="acts"><button class="btn ghost" data-s="cancel">取消</button><button class="btn" data-s="ok">${esc(okLabel)}</button></div>`,
+    (a,bg,close)=>{ if(a!=="ok") return; const v={}; fields.forEach(f=>v[f.id]=bg.querySelector("#fs-"+f.id).value.trim()); if(onOk(v)!==false) close(); });
+}
+
+function readDraftFields(){
+  if(view.name==="itemForm") readItemForm();
+  else if(view.name==="lookForm") draft.note = document.getElementById("f-note").value.trim();
+}
+function readItemForm(){
+  draft.link = document.getElementById("f-link").value.trim();
+  draft.name = document.getElementById("f-name").value.trim();
+  const sz = document.getElementById("f-size").value.trim();
+  draft.size = sz || (SIZES.includes(draft.size) ? draft.size : "");
+  draft.brand = document.getElementById("f-brand").value.trim();
+  draft.memo = document.getElementById("f-memo").value.trim();
+  draft.bought = document.getElementById("f-date").value;
+  draft.price = document.getElementById("f-price").value.trim();
+}
+
+/* 加 / 改穿搭 */
+/* 穿搭里选单品：和衣橱一样左边按类别（Stella 12-02：单品太多不好选）；「全部」里按类别分段 */
+function lookPicker(c){
+  const pool = c.items.filter(it=>it.buy!=="unfit" || draft.nos.includes(it.no));
+  const f = view.pickCat==="" ? "" : CATS.includes(view.pickCat) ? view.pickCat : (CATS.find(k => pool.some(it=>it.cat===k)) || "");
+  const inCat = k => pool.filter(it => k ? it.cat===k : !CATS.includes(it.cat));
+  const nSel = L => L.filter(it=>draft.nos.includes(it.no)).length;
+  const side = `<nav class="side pick" aria-label="类别">${["",...CATS].map(k=>{ const L = k ? inCat(k) : pool, m = nSel(L);
+    return `<button type="button" data-act="pickCat" data-cat="${k}" aria-pressed="${k===f}" class="${k&&!L.length?"zero":""}">${k||"全部"}<span>${L.length}${m?` · 选了 ${m}`:""}</span></button>`; }).join("")}</nav>`;
+  const tile = it => { const k = draft.nos.indexOf(it.no), t = tagOf(it,true);
+    return `<button class="tile ${k>=0?"sel":""}" data-act="toggle" data-no="${it.no}" aria-pressed="${k>=0}">
+      ${pic(it)?`<img src="${pic(it)}" alt="编号 ${code(it.no)}" loading="lazy">`:""}<span class="num">${code(it.no)}${brandTag(it)}</span>
+      ${t?`<span class="tag${it.buy==="unsure"?" soft":""}">${t}</span>`:""}
+      ${k>=0?`<span class="order">${k+1}</span>`:""}</button>`; };
+  const section = (h, L) => L.length ? `${h?`<div class="pick-h">${h}</div>`:""}<div class="grid two">${L.sort((a,b)=>a.no-b.no).map(tile).join("")}</div>` : "";
+  const groups = SUBCATS[f]
+    ? [...SUBCATS[f], ""].map(k => section(k||"其他", inCat(f).filter(it => subOf(it)===k))).join("")
+    : (f ? [f] : [...CATS, ""]).map(k => section(f ? "" : k||"没分类", inCat(k))).join("");
+  return `<div class="split">${side}<div class="main">${groups || `<p class="empty gut">没有${esc(f)}。</p>`}</div></div>`;
+}
+function lookForm(){
+  const c = client(view.id), editing = !!draft.id;
+  return demoBand() + bar(editing?"修改穿搭":"加一套穿搭","cancelForm") +
+  `<div class="form gut" style="padding-bottom:8px">
+    <div class="field"><span class="lab">场合（可以多选）</span>
+      <div class="pills">${Object.keys(SCENES).map(k=>`<button type="button" class="pill" data-act="setScene" data-scene="${k}" aria-pressed="${draft.scenes.includes(k)}">${k}</button>`).join("")}</div>
+      ${Object.keys(SCENES).filter(k=>draft.scenes.includes(k)).map(k=>`<div class="pills sub" aria-label="${k}">${SCENES[k].map(x=>`<button type="button" class="pill" data-act="setSub" data-sub="${x}" aria-pressed="${draft.subs.includes(x)}">${x}</button>`).join("")}</div>`).join("")}</div>
+    <div class="field"><span class="lab">季节（可以多选）</span>
+      <div class="pills">${SEASONS.map(k=>`<button type="button" class="pill" data-act="setSeason" data-v="${k}" aria-pressed="${draft.seasons.includes(k)}">${k}</button>`).join("")}</div></div>
+    <div class="field"><span class="lab">适合温度（可以多选）</span>
+      <div class="pills">${TEMPS.map(k=>`<button type="button" class="pill" data-act="setTemp" data-v="${k}" aria-pressed="${draft.temps.includes(k)}">${k}</button>`).join("")}</div></div>
+    <div class="field"><span class="lab">穿搭照片（可不传：不传就用下面选的单品图拼在一起）</span>
+      <div class="ups">${upBox("photo","穿搭照片","客人穿着的照片")}</div></div>
+    <div class="field"><label for="f-note">名字（可不填）</label><input type="text" id="f-note" placeholder="比如：周末约闺蜜" value="${esc(draft.note)}"></div>
+    <div class="field"><span class="lab">点选这套用到的单品（选错了，点底下的小图就能拿掉）</span></div>
+  </div>
+  ${lookPicker(c)}
+  <div class="dock"><div class="in">${micBtn()}
+    ${draft.nos.length ? `<div class="chosen" aria-label="这套选了的单品，点一下拿掉">${draft.nos.map(no => { const it = item(c,no);
+      return `<button type="button" data-act="toggle" data-no="${no}" aria-label="拿掉编号 ${code(no)}">${it&&pic(it)?`<img src="${pic(it)}" alt="">`:`<span>${code(no)}</span>`}<i aria-hidden="true">×</i></button>`; }).join("")}</div>`
+      : `<span class="count">还没选单品</span>`}
+    <button class="btn" data-act="saveLook">保存</button></div></div>`;
+}
+
+function render(){
+  const pages = { login:loginPage, home:homePage, closet:closetPage, item:itemPage, look:lookPage, itemForm, lookForm, library:libraryPage, libItem:libItemPage };
+  $app.innerHTML = (pages[view.name] || loginPage)() + aiPill();
+  const car = document.getElementById("car"), carN = document.getElementById("carN");
+  if(car && carN) car.addEventListener("scroll", () => {
+    carN.textContent = `${Math.round(car.scrollLeft/car.clientWidth)+1} / ${car.children.length}`;
+  }, {passive:true});
+}
+/* 网上的资料变了（比如电脑上改了）：表单填写中不打断，其他页面原地刷新 */
+function refresh(){
+  if(view.name==="itemForm" || view.name==="lookForm") return;
+  const c = view.id ? client(view.id) : null;
+  if(view.id && !c) return go(role==="client" ? {name:"login"} : {name:"home"});
+  if(view.name==="item" && !item(c,view.no)) return go({name:"closet", id:view.id, tab:"items"});
+  if(view.name==="look" && !c.looks.some(l=>l.id===view.lid)) return go({name:"closet", id:view.id, tab:"looks"});
+  if(view.name==="libItem" && !lib(view.lid)) return go({name:"library", for:view.for});
+  const y = scrollY; render(); scrollTo(0,y);
+}
+
+/* ---------- 弹层 ---------- */
+function sheet(html, onAct){
+  const bg = document.createElement("div"); bg.className="sheet-bg";
+  bg.innerHTML = `<div class="sheet" role="dialog" aria-modal="true">${html}</div>`;
+  document.body.appendChild(bg);
+  const close = () => bg.remove();
+  bg.addEventListener("click", e => {
+    if(e.target===bg) return close();
+    const b = e.target.closest("[data-s]"); if(!b) return;
+    if(b.dataset.s==="cancel") return close();
+    onAct(b.dataset.s, bg, close, e);
+  });
+  const inp = bg.querySelector("input"); if(inp) setTimeout(()=>inp.focus(),50);
+  return bg;
+}
+/* 全屏看图：左右滑换图；双指捏合 / 双击 / 滚轮放大，放大后单指拖动 */
+function openZoom(pics, start){
+  const ov = document.createElement("div"); ov.className = "zoom"; ov.setAttribute("role","dialog"); ov.setAttribute("aria-modal","true");
+  ov.innerHTML = `<div class="zoom-car">${pics.map((p,i)=>`<div class="zoom-slide"><img src="${srcOf(p)}" alt="第 ${i+1} 张" draggable="false"></div>`).join("")}</div>
+    <button class="zoom-x" type="button" aria-label="关闭">×</button>${pics.length>1?`<span class="zoom-n"></span>`:""}`;
+  document.body.appendChild(ov);
+  const oldOverflow = document.body.style.overflow; document.body.style.overflow = "hidden";
+  const car = ov.querySelector(".zoom-car"), num = ov.querySelector(".zoom-n");
+  car.scrollLeft = start*car.clientWidth;
+  let s=1, x=0, y=0, img=null;
+  const cur = () => car.children[Math.round(car.scrollLeft/car.clientWidth)].querySelector("img");
+  const showN = () => { if(num) num.textContent = `${Math.round(car.scrollLeft/car.clientWidth)+1} / ${pics.length}`; };
+  showN(); car.addEventListener("scroll", () => { if(s===1) showN(); }, {passive:true});
+  const apply = () => {
+    if(!img) return;
+    const r = img.parentNode.getBoundingClientRect(), mx = r.width*(s-1)/2, my = r.height*(s-1)/2;
+    x = Math.max(-mx, Math.min(mx, x)); y = Math.max(-my, Math.min(my, y));
+    img.style.transform = s===1 ? "" : `translate(${x}px,${y}px) scale(${s})`;
+    img.style.touchAction = s===1 ? "pan-x" : "none";
+    car.style.overflowX = s===1 ? "" : "hidden";
+  };
+  const zoomAt = (k, cx, cy) => {      /* 以 (cx,cy) 为中心缩放到 k 倍 */
+    img = img || cur();
+    const r = img.parentNode.getBoundingClientRect(), dx = cx-(r.left+r.width/2), dy = cy-(r.top+r.height/2);
+    const ns = Math.max(1, Math.min(5, k));
+    x = (x-dx)*(ns/s)+dx; y = (y-dy)*(ns/s)+dy; s = ns;
+    if(s<1.03){ s=1; x=0; y=0; }
+    apply(); if(s===1) img = null;
+  };
+  let pinch=null, pan=null, lastTap=0;
+  const dist = t => Math.hypot(t[0].clientX-t[1].clientX, t[0].clientY-t[1].clientY);
+  car.addEventListener("touchstart", e => {
+    if(e.touches.length===2){ e.preventDefault(); img = img || cur(); pinch = {d:dist(e.touches), s, cx:(e.touches[0].clientX+e.touches[1].clientX)/2, cy:(e.touches[0].clientY+e.touches[1].clientY)/2}; pan=null; }
+    else if(e.touches.length===1 && s>1){ pan = {x:e.touches[0].clientX, y:e.touches[0].clientY}; }
+  }, {passive:false});
+  car.addEventListener("touchmove", e => {
+    if(pinch && e.touches.length===2){ e.preventDefault(); zoomAt(pinch.s*dist(e.touches)/pinch.d, pinch.cx, pinch.cy); }
+    else if(pan && e.touches.length===1 && s>1){ e.preventDefault(); const t=e.touches[0]; x+=t.clientX-pan.x; y+=t.clientY-pan.y; pan={x:t.clientX,y:t.clientY}; apply(); }
+  }, {passive:false});
+  car.addEventListener("touchend", e => {
+    if(e.touches.length<2) pinch = null;
+    if(!e.touches.length){
+      pan = null;
+      const t = e.changedTouches[0], now = Date.now();
+      if(now-lastTap < 300){ zoomAt(s>1?1:2.5, t.clientX, t.clientY); lastTap = 0; e.preventDefault(); } else lastTap = now;
+    }
+  }, {passive:false});
+  car.addEventListener("dblclick", e => zoomAt(s>1?1:2.5, e.clientX, e.clientY));
+  car.addEventListener("wheel", e => { e.preventDefault(); zoomAt(s*Math.exp(-e.deltaY*0.003), e.clientX, e.clientY); }, {passive:false});
+  let drag=null;
+  car.addEventListener("mousedown", e => { if(s>1){ drag={x:e.clientX,y:e.clientY}; e.preventDefault(); } });
+  addEventListener("mousemove", e => { if(drag){ x+=e.clientX-drag.x; y+=e.clientY-drag.y; drag={x:e.clientX,y:e.clientY}; apply(); } });
+  addEventListener("mouseup", () => { drag=null; });
+  ov.addEventListener("gesturestart", e => e.preventDefault());
+  const close = () => { ov.remove(); document.body.style.overflow = oldOverflow; removeEventListener("keydown", onKey); };
+  const onKey = e => { if(e.key==="Escape") close(); };
+  addEventListener("keydown", onKey);
+  ov.querySelector(".zoom-x").addEventListener("click", close);
+}
+
+/* 裁剪：拖框移动，拖四个角改大小；比例可选 自由 / 4:5（和衣橱格子一样）/ 1:1。返回裁好的 JPEG，取消返回 null */
+function cropPhoto(src){
+  return new Promise(res => {
+    const ov = document.createElement("div"); ov.className = "crop"; ov.setAttribute("role","dialog"); ov.setAttribute("aria-modal","true");
+    ov.innerHTML = `<div class="crop-stage"><img alt="要裁剪的图" draggable="false"><div class="crop-box"><i class="nw"></i><i class="ne"></i><i class="sw"></i><i class="se"></i></div></div>
+      <div class="crop-bar"><div class="crop-ratios">
+        <button type="button" data-r="0" aria-pressed="true">自由</button><button type="button" data-r="0.8" aria-pressed="false">4:5</button><button type="button" data-r="1" aria-pressed="false">1:1</button></div>
+        <div class="acts"><button type="button" class="btn ghost" data-c="cancel">取消</button><button type="button" class="btn" data-c="ok">裁好了</button></div></div>`;
+    document.body.appendChild(ov);
+    const oldOverflow = document.body.style.overflow; document.body.style.overflow = "hidden";
+    const stage = ov.querySelector(".crop-stage"), im = ov.querySelector("img"), box = ov.querySelector(".crop-box");
+    let W=0, H=0, L=0, T=0, b={x:0,y:0,w:0,h:0}, ratio=0;
+    const done = v => { ov.remove(); document.body.style.overflow = oldOverflow; res(v); };
+    const draw = () => Object.assign(box.style, {left:L+b.x+"px", top:T+b.y+"px", width:b.w+"px", height:b.h+"px"});
+    const layout = () => {
+      const sw = stage.clientWidth, sh = stage.clientHeight, k = Math.min(sw/im.naturalWidth, sh/im.naturalHeight);
+      const ow = W; W = im.naturalWidth*k; H = im.naturalHeight*k; L = (sw-W)/2; T = (sh-H)/2;
+      Object.assign(im.style, {left:L+"px", top:T+"px", width:W+"px", height:H+"px"});
+      if(!ow) b = {x:0, y:0, w:W, h:H}; else { const f = W/ow; b = {x:b.x*f, y:b.y*f, w:b.w*f, h:b.h*f}; }
+      draw();
+    };
+    im.onload = layout;
+    im.onerror = () => { toast("这张图打不开"); done(null); };
+    im.src = src;
+    addEventListener("resize", layout);
+    const MIN = 40;
+    const setRatio = r => {
+      ratio = r; if(!r) return;
+      const cx = b.x+b.w/2, cy = b.y+b.h/2;
+      let w = Math.min(b.w, b.h*r), h = w/r;
+      if(w<MIN){ w = Math.min(W, H*r); h = w/r; }
+      b = {w, h, x:Math.max(0, Math.min(W-w, cx-w/2)), y:Math.max(0, Math.min(H-h, cy-h/2))}; draw();
+    };
+    let act=null;
+    box.addEventListener("pointerdown", e => {
+      e.preventDefault(); box.setPointerCapture(e.pointerId);
+      const c = e.target.tagName==="I" ? e.target.className : "";
+      act = {c, sx:c.includes("e")?1:-1, sy:c.includes("s")?1:-1, px:e.clientX, py:e.clientY, b:{...b}};
+    });
+    box.addEventListener("pointermove", e => {
+      if(!act) return;
+      const dx = e.clientX-act.px, dy = e.clientY-act.py, o = act.b;
+      if(!act.c){ b.x = Math.max(0, Math.min(W-o.w, o.x+dx)); b.y = Math.max(0, Math.min(H-o.h, o.y+dy)); return draw(); }
+      const ax = act.sx>0 ? o.x : o.x+o.w, ay = act.sy>0 ? o.y : o.y+o.h;
+      const maxW = act.sx>0 ? W-ax : ax, maxH = act.sy>0 ? H-ay : ay;
+      let w = Math.max(MIN, Math.min(maxW, o.w+act.sx*dx)), h = Math.max(MIN, Math.min(maxH, o.h+act.sy*dy));
+      if(ratio){ w = Math.min(Math.max(w, h*ratio), maxW, maxH*ratio); h = w/ratio; }
+      b = {w, h, x:act.sx>0 ? ax : ax-w, y:act.sy>0 ? ay : ay-h}; draw();
+    });
+    const end = () => { act = null; };
+    box.addEventListener("pointerup", end); box.addEventListener("pointercancel", end);
+    ov.addEventListener("click", e => {
+      const r = e.target.closest("[data-r]");
+      if(r){ ov.querySelectorAll("[data-r]").forEach(x=>x.setAttribute("aria-pressed", x===r)); return setRatio(+r.dataset.r); }
+      const c = e.target.closest("[data-c]"); if(!c) return;
+      removeEventListener("resize", layout);
+      if(c.dataset.c==="cancel") return done(null);
+      const k = im.naturalWidth/W, sw = b.w*k, sh = b.h*k, z = Math.min(1, 1400/Math.max(sw,sh));
+      const cv = document.createElement("canvas"); cv.width = Math.round(sw*z); cv.height = Math.round(sh*z);
+      try{
+        cv.getContext("2d").drawImage(im, b.x*k, b.y*k, sw, sh, 0, 0, cv.width, cv.height);
+        cv.toBlob(bl => { if(!bl) toast("这张图裁不了"); done(bl||null); }, "image/jpeg", 0.88);
+      }catch(err){ toast("这张图裁不了"); done(null); }
+    });
+  });
+}
+function ask(title, text, okLabel, onOk){
+  sheet(`<h2>${esc(title)}</h2><p>${esc(text)}</p>
+    <div class="acts"><button class="btn ghost" data-s="cancel">取消</button><button class="btn" data-s="ok">${esc(okLabel)}</button></div>`,
+    (a,bg,close)=>{ if(a==="ok"){ close(); onOk(); } });
+}
+function nameSheet(title, label, value, okLabel, onOk){
+  const bg = sheet(`<h2>${esc(title)}</h2>
+    <div class="field"><label for="nm">${esc(label)}</label><input type="text" id="nm" value="${esc(value)}" autocomplete="off"></div>
+    <div class="acts"><button class="btn ghost" data-s="cancel">取消</button><button class="btn" data-s="ok">${esc(okLabel)}</button></div>`,
+    (a,bg,close)=>{ if(a==="ok"){ const v=bg.querySelector("input").value.trim(); close(); onOk(v); } });
+  bg.querySelector("input").addEventListener("keydown",e=>{ if(e.key==="Enter") bg.querySelector('[data-s="ok"]').click(); });
+}
+/* 用专属链接进的顾客：只忘掉这个链接，不动这台手机上的顾问登录；用账号登录的才 signOut */
+async function logout(){ if(!store.token) await sbAuth().auth.signOut(); lsSet("closet_token", null); store.token=null; asClient=false; role=null; setHash(""); go({name:"login"}); }
+function setHash(h){ try{ history.replaceState(null,"",h||location.pathname+location.search); }catch(e){} }
+
+/* ---------- 操作 ---------- */
+$app.addEventListener("click", async e => {
+  const b = e.target.closest("[data-act]"); if(!b) return;
+  const a = b.dataset.act, c = view.id ? client(view.id) : null;
+  const toCloset = tab => go({name:"closet", id:view.id, tab});
+  switch(a){
+    case "loginStella":
+      if(!sb()){ role="stella"; syncRecsFromLib(); go({name:"home"}); break; }
+      if((await sbAuth().auth.getSession()).data.session){ route(); break; }   // 已经登录着顾问账号：直接回顾问首页
+      staffLogin(); break;
+    case "loginToken": {
+      const v = (document.getElementById("tk").value.trim().match(/(?:#c-)?([a-z0-9-]+)\s*$/i)||[])[1];
+      if(!v) return toast("口令没填");
+      setHash("#c-"+v); route(); break;
+    }
+    case "logout": await logout(); break;
+    /* 客人衣橱右上角「退出」（Stella 12-02）：先问一下，免得手滑 */
+    case "askLogout": ask("退出这个衣橱？", "退出后，这台手机不再记住你的衣橱。下次要看，请重新打开顾问发给你的专属链接。", "退出", logout); break;
+    case "home": go({name:"home"}); break;
+    case "open": go({name:"closet", id:b.dataset.id, tab:"items"}); break;
+    case "tab": toCloset(b.dataset.tab); break;
+    case "msgs": {
+      const st = role==="stella", seen = c.msgSeen||0, list = (c.msgs||[]).slice().reverse(), due = dueItems(c);
+      const chk = due.length ? `<div class="chk"><p class="chk-h">该检查一下的衣服 · ${due.length} 件</p>${due.map(it=>`<div class="chk-r" data-no="${it.no}">
+          ${pic(it)?`<img src="${esc(pic(it))}" alt="">`:`<span class="eph"></span>`}
+          <span>${esc([code(it.no), subOf(it)||it.cat, it.brand].filter(Boolean).join(" · "))}<small>放进衣橱满${dueLabel(dueOf(it))}了，穿旧了吗？</small></span>
+          <span class="b2"><button class="btn ghost" data-s="keep">还能穿</button><button class="btn" data-s="worn">该换了</button></span></div>`).join("")}</div>` : "";
+      sheet(`<h2>消息</h2>${chk}${list.length ? `<div class="msgs">${list.map(m=>`<div class="m${!st&&m.at>seen?" new":""}"><time>${fmtAt(m.at)}</time><p>${esc(m.text)}</p>
+          ${st?`<button class="link" data-s="rm" data-mid="${m.id}">删掉</button>`:`<button class="link" data-s="look">去看看新单品 ›</button>`}</div>`).join("")}</div>`
+        : chk ? "" : `<p>${st?"还没有消息。每次核销后会自动放一条整理小结。":"还没有消息。顾问每次为你整理完，会在这里告诉你。"}</p>`}
+        <div class="acts"><button class="btn ghost" data-s="cancel">关掉</button></div>`,
+        (a,bg,close,e)=>{
+          if(a==="look"){ close(); go({name:"closet", id:view.id, tab:"items"}); }
+          if(a==="keep"||a==="worn"){ const r=e.target.closest("[data-no]"), it=item(c,+r.dataset.no);
+            it.chk = dueOf(it); if(a==="worn") it.wear = "磨损明显"; persist(c); r.remove();
+            const h=bg.querySelector(".chk-h"), left=dueItems(c).length; if(h) left ? h.textContent=`该检查一下的衣服 · ${left} 件` : bg.querySelector(".chk").remove();
+            toast(a==="worn" ? "记下了，标成「磨损明显」，之后帮你留意替换的" : it.chk===6 ? "好的，满一年时再提醒" : "好的，明年再提醒"); const y=scrollY; render(); scrollTo(0,y); }
+          if(a==="rm"){ const id=e.target.closest("[data-mid]").dataset.mid; c.msgs=c.msgs.filter(m=>m.id!==id); persist(c); close(); const y=scrollY; render(); scrollTo(0,y); toast("删掉了"); }
+        });
+      if(!st && unread(c)){ c.msgSeen = Date.now(); persist(c); const y=scrollY; render(); scrollTo(0,y); }
+      break; }
+    case "setFreq": { c.freq = c.freq===b.dataset.f ? "" : b.dataset.f; persist(c); const y=scrollY; render(); scrollTo(0,y);
+      toast(c.freq ? "已改成" + FREQS.find(x=>x[0]===c.freq)[1] : "已取消频率"); break; }
+    case "buyPlan": {
+      const x = PLANS.find(y=>y.k===b.dataset.k);
+      sheet(`<h2>购买「${x.s} · ${planName(x.n)}」</h2><p class="note">${fmt$(x.price)} + HST · ${planSub(x)}</p><p class="note">含 HST 合计 <b>${fmt$(withHST(x.price))}</b></p>
+        <p class="note">确认后加进「我的账户」，顾问确认收款后就可以开始。</p>
+        <div class="acts"><button class="btn ghost" data-s="cancel">取消</button><button class="btn" data-s="ok">${PAY[x.k]?"确认并去付款":"确认购买"}</button></div>`,
+        (a,bg,close)=>{ if(a!=="ok") return; close();
+          const o = {id:uid(), k:x.k, s:x.s, n:x.n, price:x.price, d:today()};
+          (c.orders = c.orders||[]).push(o);
+          const y=scrollY; render(); scrollTo(0,y);
+          /* 付款链接后面带上「客人_订单」编号（Stripe 的 client_reference_id），Stella 在 Stripe 后台能看出是谁付的；以后接自动加次数也靠它 */
+          if(PAY[x.k]) payGo(c, o); else { persist(c); toast("已加进我的账户"); } });
+      break; }
+    case "addPlanManual": {
+      const grp = (svc, t) => `<div class="acct-h">${t}</div>${PLANS.filter(x=>x.s===svc).map(x=>`<label class="radio"><input type="radio" name="mp" value="${x.k}"> ${planName(x.n)} · ${fmt$(x.price)} + HST</label>`).join("")}`;
+      sheet(`<h2>手动加套餐</h2><p class="note">客人用现金、e-Transfer 等方式付款（没有在衣橱里点购买）时用。确认后次数直接加进客人的账户。</p>
+        ${grp(ON,"线上选购 · 新单品整理")}${grp(OFF,"线下选购 / 搭配")}
+        <div class="acct-h">付款方式</div><div class="radios">${["现金","e-Transfer","其他"].map((m,i)=>`<label class="radio"><input type="radio" name="mm" value="${m}" ${i?"":"checked"}> ${m}</label>`).join("")}</div>
+        <div class="acts"><button class="btn ghost" data-s="cancel">取消</button><button class="btn" data-s="ok">加进账户</button></div>`,
+        (a,bg,close)=>{ if(a!=="ok") return;
+          const k = bg.querySelector('[name=mp]:checked'); if(!k) return toast("先选一个套餐");
+          const x = PLANS.find(y=>y.k===k.value), via = bg.querySelector('[name=mm]:checked').value;
+          creditPlan(c, {s:x.s, n:x.n, price:x.price, d:today()}, via); close();
+          persist(c); const y=scrollY; render(); scrollTo(0,y); toast(`加了 ${x.n} 次（${via}）`); });
+      break; }
+    case "payOrder": { payGo(c, c.orders.find(x=>x.id===b.dataset.oid)); break; }
+    case "rmOrder": {
+      const o = c.orders.find(x=>x.id===b.dataset.oid);
+      ask(role==="stella"?"删掉这笔购买？":"取消这笔购买？",`${fmtD(o.d)} · ${svcOf(o)} · ${planName(o.n)} · ${fmt$(o.price)} + HST`,role==="stella"?"删掉":"取消购买",()=>{
+        c.orders = c.orders.filter(x=>x!==o); persist(c); const y=scrollY; render(); scrollTo(0,y); });
+      break; }
+    case "paidOrder": {
+      const o = c.orders.find(x=>x.id===b.dataset.oid);
+      ask("确认收到款了？",`${svcOf(o)} · ${planName(o.n)} · ${fmt$(o.price)} + HST，确认后 ${o.n} 次加进客人的账户。`,"已收款",()=>{
+        creditPlan(c, o);
+        c.orders = c.orders.filter(x=>x!==o); persist(c); const y=scrollY; render(); scrollTo(0,y); toast(`加了 ${o.n} 次`); });
+      break; }
+    case "addUse": {
+      const s = c.pkg.services.find(x=>x.id===b.dataset.sid);
+      formSheet(`${s.name}：核销一次`,[
+        {id:"d",label:"日期",type:"date",value:today()},
+        {id:"n",label:"新增单品（件）",type:"number",ph:"比如 15"},
+        {id:"o",label:"其中打折（件）",type:"number",ph:"比如 6"},
+        {id:"l",label:"新增搭配（套）",type:"number",ph:"比如 6"}
+      ],"记下", v => {
+        if(!v.d) { toast("选一下日期"); return false; }
+        const k = x => Math.max(0,parseInt(v[x],10)||0);
+        s.uses.push({d:v.d, n:k("n"), o:k("o"), l:k("l")});
+        /* 自动放进客人衣橱的消息（铃铛）；同一段话也可以复制去微信 */
+        const u = s.uses[s.uses.length-1], left = Math.max(0,s.total-s.uses.length);
+        const text = `为你整理了 ${u.n} 件单品${u.o?`，其中 ${u.o} 件打折`:""}，新增 ${u.l} 套穿搭。已扣除套餐 1 次（${s.name}），还剩 ${left} 次。`;
+        (c.msgs = c.msgs||[]).push({id:uid(), at:Date.now(), text});
+        persist(c); const y=scrollY; render(); scrollTo(0,y);
+        const msg = `${c.name.replace(/^示例客人\s*/,"")}，你好！${text}已放进你的衣橱，可以打开看看。`;
+        setTimeout(()=>sheet(`<h2>已核销，消息已放进客人衣橱的铃铛</h2><p class="msg">${esc(msg)}</p><p>想提醒她，可以复制这段话去微信发。</p>
+          <div class="acts"><button class="btn ghost" data-s="cancel">好的</button><button class="btn" data-s="copy">复制消息</button></div>`,
+          (a,bg,close)=>{ if(a!=="copy") return; navigator.clipboard.writeText(msg).then(()=>{ close(); toast("复制好了，去微信粘贴发给她"); }, ()=>toast("复制不了，长按上面的文字复制")); }), 0);
+      }); break; }
+    case "rmUse": {
+      const s = c.pkg.services.find(x=>x.id===b.dataset.sid), i = +b.dataset.i;
+      ask("删掉这次记录？",`${s.name} · ${fmtD(useD(s.uses[i]))}`,"删除",()=>{ s.uses.splice(i,1); persist(c); const y=scrollY; render(); scrollTo(0,y); });
+      break; }
+    case "cat": go({name:"closet", id:view.id, tab:"items", cat:b.dataset.cat}); break;
+    case "subcat": view.sub = b.dataset.sub; { const y=scrollY; render(); scrollTo(0,y); } break;
+    case "mic":
+      if(listening) dict.stop().catch(()=>{});
+      else dict.start().catch(err => { if(err && err.code==="not_granted") toast("麦克风没打开，先用打字"); });
+      break;
+    case "setSize": readItemForm(); draft.size = draft.size===b.dataset.size ? "" : b.dataset.size; { const y=scrollY; render(); scrollTo(0,y); } break;
+    case "setOcc": {
+      readItemForm();
+      const k = b.dataset.occ, on = occList(draft.occasion), all = [...OCCS, ...on.filter(x=>!OCCS.includes(x))];
+      const next = on.includes(k) ? on.filter(x=>x!==k) : [...on, k];
+      draft.occasion = all.filter(x=>next.includes(x)).join("、");
+      const y=scrollY; render(); scrollTo(0,y); break; }
+    case "setCat": readItemForm(); draft.cat = draft.cat===b.dataset.cat ? "" : b.dataset.cat; delete draft.sub; { const y=scrollY; render(); scrollTo(0,y); } break;
+    case "setItemSub": readItemForm(); draft.sub = subOf(draft)===b.dataset.sub ? "" : b.dataset.sub; { const y=scrollY; render(); scrollTo(0,y); } break;
+
+    case "setWear": readItemForm(); draft.wear = draft.wear===b.dataset.wear ? "" : b.dataset.wear; { const y=scrollY; render(); scrollTo(0,y); } break;
+    case "wearSheet": {
+      const it = item(c,view.no);
+      sheet(`<h2>新旧程度</h2><div class="col">${WEARS.map(k=>`<button class="btn ${it.wear===k?"":"quiet"}" data-s="${k}">${k}</button>`).join("")}</div>`,
+        (s,bg,close)=>{ close(); it.wear=s; persist(c); const y=scrollY; render(); scrollTo(0,y); });
+      break; }
+    case "setBuy": readItemForm(); draft.buy = b.dataset.buy; { const y=scrollY; render(); scrollTo(0,y); } break;
+    case "bought": { const it=item(c,view.no); it.buy=""; if(!it.bought) it.bought=today(); persist(c); render(); toast("已买，正式放进衣橱了"); break; }
+    case "notBought":
+      sheet(`<h2>为什么没买？</h2><p>不合适：留作记录，排到衣橱最后。等打折：先灰着，买了再点「我买了」。</p>
+        <div class="acts"><button class="btn ghost" data-s="unfit">不合适</button><button class="btn" data-s="sale">等打折</button></div>`,
+        (s,bg,close)=>{ close(); const it=item(c,view.no); it.buy=s; persist(c); render(); });
+      break;
+    case "backCloset": if(!viaHistory()) backFromItem(); break;
+    case "backLooks": toCloset("looks"); break;
+    case "item": { const fromList = view.name!=="item"; if(fromList) rememberFrom(+b.dataset.no); go({name:"item", id:view.id, no:+b.dataset.no}); if(fromList) pushBack(); break; }
+    case "look": go({name:"look", id:view.id, lid:b.dataset.lid}); break;
+    case "exitClient": setHash(""); role="stella"; me=null; go({name:"closet", id:view.id, tab:"items"}); break;
+
+    case "newClient":
+      nameSheet("新客人","客人名字","","建好了", v => {
+        if(!v) return toast("名字没填");
+        if(sb()) return api("create_client", {name:v}).then(r => {
+          const n = normClient(r.client); state.clients.unshift(n); go({name:"closet", id:n.id, tab:"items"});
+        }, () => toast("没建上，检查一下网络再试一次"));
+        const n = {id:uid(), token:uid()+uid(), name:v, nextNo:1, created:Date.now(), items:[], looks:[]};
+        state.clients.unshift(n); persist(n); go({name:"closet", id:n.id, tab:"items"});
+      }); break;
+
+    case "clientMenu":
+      sheet(`<h2>${esc(c.name)}</h2>
+        ${sb() ? `<p>发给客人的专属链接（打开就是她自己的衣橱）：</p><p class="link-box">${esc(clientLink(c))}</p>`
+          : `<p>客人专属链接要等正式版上线后才能发给客人。现在可以先预览客人打开后看到的样子。</p>`}
+        <div class="col">${sb() ? `<button class="btn" data-s="copy">复制链接</button>` : ""}
+          <button class="btn ghost" data-s="preview">用客人身份预览</button>
+          <button class="btn ghost" data-s="dup">复制成新客人</button>
+          <div class="acts"><button class="btn quiet" data-s="rename">改名字</button><button class="btn danger" data-s="del">删除客人</button></div>
+        </div>`, (s,bg,close)=>{
+          close();
+          if(s==="copy") navigator.clipboard.writeText(clientLink(c)).then(() => toast("链接复制好了"), () => toast("复制不了，长按上面的链接复制"));
+          if(s==="preview"){ role="client"; me=c.id; go({name:"closet", id:c.id, tab:"items"}); }
+          if(s==="rename") nameSheet("改名字","客人名字",c.name,"保存",v=>{ if(v){ c.name=v; persist(c); render(); } });
+          /* 复制成新客人（12-04：给苹果审核用的示例衣橱 Stella Bai 从 Jing Liu 复制）：单品、穿搭、套餐、消息照搬，照片共用同一份，新客人有自己的链接；没付款的订单不带 */
+          if(s==="dup") nameSheet("复制成新客人","新客人名字（单品、穿搭、套餐、消息都复制一份）","","复制", v => {
+            if(!v) return toast("名字没填");
+            const fill = n => {
+              const d = {...JSON.parse(JSON.stringify(c)), id:n.id, token:n.token, name:v, created:n.created||Date.now(), orders:[]};
+              d.msgs = (d.msgs||[]).map(m => ({...m, text:String(m.text||"").split(c.name).join(v)}));
+              const x = normClient(d); state.clients.unshift(x); persist(x);
+              go({name:"closet", id:x.id, tab:"items"}); toast(`复制好了，点右上角「链接」复制 ${v} 的专属链接`);
+            };
+            if(sb()) return api("create_client", {name:v}).then(r => fill(r.client), () => toast("没建上，检查一下网络再试一次"));
+            fill({id:uid(), token:uid()+uid()});
+          });
+          if(s==="del") ask("删除这位客人？",`${c.name} 的 ${c.items.length} 件单品和 ${c.looks.length} 套穿搭会一起删掉，找不回来。`,"删除",()=>{
+            state.clients = state.clients.filter(x=>x!==c); unpersist(c); go({name:"home"}); toast("已删除"); });
+        }); break;
+
+    /* 商品库 */
+    case "library": go({name:"library"}); break;
+    case "libFor": go({name:"library", for:view.id}); break;
+    case "libBackClient": go({name:"closet", id:view.for, tab:"items"}); break;
+    case "libCat": view.cat = b.dataset.cat; render(); srcIntoView(); break;
+    case "libSrc": view.src = b.dataset.src; view.cat = ""; render(); window.scrollTo(0,0); srcIntoView(); break;
+    case "libItem": {
+      const side = document.querySelector(".side");
+      libFrom = {view:{...view}, y:scrollY, sideY:side?side.scrollTop:0, lid:b.dataset.lid};
+      const fromList = view.name==="library";
+      go({name:"libItem", lid:b.dataset.lid, for:fromList?view.for:undefined}); if(fromList) pushBack(); break; }
+    case "libBack": if(!viaHistory()) libBackNow(); break;
+    case "libSave": {
+      /* 只存，不动客人衣橱（Stella 2026-12-01：删除是删除，存进商品库就是存进商品库） */
+      const it = item(c,view.no);
+      nameSheet("存进商品库","备注（可以不填），比如：哪位客人的什么码没货","","存进去", v => {
+        const l = {id:uid(), no:nextLibNo(), created:Date.now(), cat:it.cat||"", ...(it.sub ? {sub:it.sub} : {}), brand:it.brand||"", name:it.name||"", price:it.price||"",
+          ...(it.was ? {was:it.was} : {}), ...(it.sizes ? {sizes:it.sizes, szd:it.szd||today()} : {}), link:it.link||"",
+          pics:[...it.pics], note:v, from:{client:c.name, no:it.no, date:today()}};
+        state.library.unshift(l); libSave(l);
+        const y=scrollY; render(); scrollTo(0,y); toast("已存进商品库");
+      }); break; }
+    case "libAdd": addFromLib(lib(view.lid), client(b.dataset.to)); break;
+    case "aiGo": go({name:"closet", id:b.dataset.id, tab:"items"}); break;
+    case "libPickMode": view.pick = view.pick ? undefined : []; render(); break;
+    case "libTog": { const id=b.dataset.lid, i=view.pick.indexOf(id); i<0 ? view.pick.push(id) : view.pick.splice(i,1); const y=scrollY; render(); scrollTo(0,y); srcIntoView(); break; }
+    case "libAddMany": {
+      const ls = view.pick.map(lib).filter(Boolean); if(!ls.length) return toast("先点几件选上");
+      if(view.for) { addManyFromLib(ls, client(view.for)); break; }
+      if(!state.clients.length) return toast("还没有客人");
+      sheet(`<h2>这 ${ls.length} 件加给哪位客人？</h2><p>加进去显示「Buy later」，她已经有的会跳过。</p><div class="col">${state.clients.map(x=>`<button class="btn ghost" data-s="${x.id}">${esc(x.name)}</button>`).join("")}
+        <button class="btn quiet" data-s="cancel">取消</button></div>`, (s,bg,close)=>{ close(); const cl=client(s); if(cl) addManyFromLib(ls, cl); });
+      break; }
+    case "libAddPick": {
+      const l = lib(view.lid);
+      if(!state.clients.length) return toast("还没有客人");
+      sheet(`<h2>加给哪位客人？</h2><p>加进去显示「Buy later」，尺码到时候再填。</p><div class="col">${state.clients.map(x=>`<button class="btn ghost" data-s="${x.id}">${esc(x.name)}</button>`).join("")}
+        <button class="btn quiet" data-s="cancel">取消</button></div>`, (s,bg,close)=>{ close(); const cl=client(s); if(cl) addFromLib(l, cl); });
+      break; }
+    case "libNote": {
+      const l = lib(view.lid);
+      nameSheet(l.note?"改备注":"写备注","备注",l.note||"","保存", v => { l.note=v; libSave(l); const y=scrollY; render(); scrollTo(0,y); });
+      break; }
+    case "libDel": {
+      const l = lib(view.lid);
+      ask("从商品库删掉？","已经加进客人衣橱的那几件不受影响。","删除", () => {
+        state.library = state.library.filter(x=>x!==l); libDrop(l);
+        const f = libFrom; libFrom = null;
+        go(f && f.view.name==="library" ? f.view : {name:"library", for:view.for}); toast("已从商品库删掉");
+      }); break; }
+
+    /* 单品 */
+    case "newItem": draft = newDraft(); go({name:"itemForm", id:view.id, back:"items"}); break;
+    case "editItem": { const it=item(c,view.no); draft={...it, pics:[...it.pics]}; go({name:"itemForm", id:view.id, back:"item", no:it.no}); break; }
+    case "addPics": {
+      readItemForm();
+      const got = await choosePhotos(true);
+      if(got.length){ draft.pics.push(...got); const y=scrollY; render(); scrollTo(0,y); }
+      break; }
+    case "zoom": openZoom(view.name==="libItem" ? lib(view.lid).pics : item(c,view.no).pics, +b.dataset.i); break;
+    case "cropPic": {
+      readItemForm(); const i = +b.dataset.i, old = draft.pics[i];
+      const blob = await cropPhoto(srcOf(old)); if(!blob) break;
+      toast("正在保存裁好的图…");
+      try{ draft.pics[i] = await storeBlob(blob); }
+      catch(e){ toast("没存上，再试一次"); break; }
+      { const y=scrollY; render(); scrollTo(0,y); } toast("裁好了，记得点下面保存"); break; }
+    case "rmPic": readItemForm(); draft.pics.splice(+b.dataset.i,1); { const y=scrollY; render(); scrollTo(0,y); } break;
+    case "movePic": { readItemForm(); const i=+b.dataset.i, j=i+(+b.dataset.d); if(j<0||j>=draft.pics.length) break;
+      [draft.pics[i],draft.pics[j]]=[draft.pics[j],draft.pics[i]]; const y=scrollY; render(); scrollTo(0,y); break; }
+    case "coverPic": readItemForm(); draft.pics.unshift(...draft.pics.splice(+b.dataset.i,1)); { const y=scrollY; render(); scrollTo(0,y); } break;
+    case "cancelForm":
+      if(view.back==="item") go({name:"item", id:view.id, no:view.no});
+      else if(view.back==="look") go({name:"look", id:view.id, lid:view.lid});
+      else toCloset(view.name==="lookForm"?"looks":"items");
+      break;
+    case "pick": {
+      draft.note = document.getElementById("f-note").value.trim();
+      const [src] = await choosePhotos(false);
+      if(src){ draft[b.dataset.key]=src; const y=scrollY; render(); scrollTo(0,y); }
+      break; }
+    case "aiPhoto": {
+      readItemForm();
+      toast("选衣服照片和吊牌照片（可以一次选几张）");
+      const shots = await choosePhotos(true); if(!shots.length) break;
+      runAI("ai_photo", {paths:shots}, shots); break; }
+    case "aiLink":
+      readItemForm();
+      sheet(`<h2>粘贴商品链接</h2>
+        <div class="field"><label for="al">商品链接</label><input type="url" id="al" inputmode="url" placeholder="https://" value="${esc(draft.link||"")}" autocomplete="off"></div>
+        <div class="col"><button class="btn" data-s="go">让 AI 找</button></div>
+        <p class="help">线上买的衣服，或者喜欢还没买的，把官网或购物网站的商品链接粘贴进来。</p>`,
+        (s,bg,close)=>{ const u=bg.querySelector("#al").value.trim();
+          if(!/^https?:\/\/\S+$/i.test(u)) return toast("粘贴完整的链接（https:// 开头）");
+          close(); runAI("ai_link", {url:u}, []); });
+      break;
+    case "saveItem": {
+      readItemForm();
+      if(!draft.pics.length) return toast("至少放一张照片");
+      if(draft.no){ Object.assign(item(c,draft.no), draft); persist(c); go({name:"item", id:c.id, no:draft.no}); toast("已保存"); }
+      else { const no=c.nextNo++; c.items.push({...draft, no}); persist(c); toCloset("items"); toast(`已放进衣橱，编号 ${code(no)}`); }
+      break; }
+    case "delItem": {
+      const it = item(c,view.no), n = c.looks.filter(l=>l.nos.includes(it.no)).length;
+      ask(`删除编号 ${code(it.no)}？`, (n?`它在 ${n} 套穿搭里，会从里面拿掉。`:"")+"编号不会重新排。","删除",()=>{
+        removeItem(c,it); persist(c); toCloset("items"); toast("已删除");
+      }); break; }
+
+    /* 穿搭 */
+    case "scene": view.scene = b.dataset.scene; render(); break;
+    case "setSeason": case "setTemp": { draft.note = document.getElementById("f-note").value.trim();
+      const key = a==="setSeason" ? "seasons" : "temps", v = b.dataset.v;
+      draft[key] = draft[key].includes(v) ? draft[key].filter(x=>x!==v) : [...draft[key], v];
+      const y=scrollY; render(); scrollTo(0,y); break; }
+    case "pickCat": draft.note = document.getElementById("f-note").value.trim(); view.pickCat = b.dataset.cat; { const y=scrollY; render();
+      const sp = document.querySelector(".split"), top = sp ? sp.getBoundingClientRect().top + y - 49 : 0; scrollTo(0, Math.min(y, top)); } break;
+    case "setScene": draft.note = document.getElementById("f-note").value.trim();
+      { const k = b.dataset.scene;
+        if(draft.scenes.includes(k)){ draft.scenes = draft.scenes.filter(x=>x!==k); draft.subs = draft.subs.filter(x=>!SCENES[k].includes(x)); }
+        else draft.scenes.push(k); }
+      { const y=scrollY; render(); scrollTo(0,y); } break;
+    case "setSub": draft.note = document.getElementById("f-note").value.trim();
+      { const x = b.dataset.sub; draft.subs = draft.subs.includes(x) ? draft.subs.filter(y=>y!==x) : [...draft.subs, x]; }
+      { const y=scrollY; render(); scrollTo(0,y); } break;
+    case "newLook":
+      if(!c.items.length) return toast("先加几件单品");
+      draft = {photo:null, nos:[], note:"", scenes:SCENES[view.scene]?[view.scene]:[], subs:[], seasons:[], temps:[]}; go({name:"lookForm", id:view.id, back:"looks"}); break;
+    case "editLook": { const l=c.looks.find(x=>x.id===view.lid); draft={...l, nos:[...l.nos], scenes:[...l.scenes], subs:[...l.subs], seasons:[...l.seasons], temps:[...l.temps]}; go({name:"lookForm", id:view.id, back:"look", lid:l.id}); break; }
+    case "toggle": {
+      draft.note = document.getElementById("f-note").value.trim();
+      const no=+b.dataset.no, k=draft.nos.indexOf(no);
+      k>=0 ? draft.nos.splice(k,1) : draft.nos.push(no);
+      const y=scrollY; render(); scrollTo(0,y); break; }
+    case "saveLook": {
+      draft.note = document.getElementById("f-note").value.trim();
+      if(!draft.photo && draft.nos.length<2) return toast("传一张图，或至少选两件");
+      if(draft.id){ Object.assign(c.looks.find(x=>x.id===draft.id), draft); persist(c); go({name:"look", id:c.id, lid:draft.id}); }
+      else { const id=uid(); c.looks.unshift({...draft, id}); persist(c); toCloset("looks"); }
+      toast("已保存"); break; }
+    case "delLook":
+      ask("删除这套穿搭？","单品还在衣橱里，只删掉这套。","删除",()=>{
+        c.looks = c.looks.filter(x=>x.id!==view.lid); persist(c); toCloset("looks"); toast("已删除"); });
+      break;
+  }
+});
+
+/* ---------- 启动 ---------- */
+const clientLink = c => `https://colormuseinc.com/closet/app/#c-${c.token}`;
+function badLink(){ notice("这个链接打不开了。<br>请联系 Stella 要新的链接。"); }
+async function route(){
+  const add = location.hash.match(/^#add=(.+)$/);
+  if(add){ try{ const a = JSON.parse(decodeURIComponent(add[1])); if(a && typeof a==="object") lsSet("closet_add", JSON.stringify(a)); }catch(e){} setHash(""); }
+  const ed = location.hash.match(/^#edit=(.+)$/);
+  if(ed){ try{ const e = JSON.parse(decodeURIComponent(ed[1])); if(e && (e.c || e.lib) && Array.isArray(e.ops)) lsSet("closet_edit", JSON.stringify(e)); }catch(x){} setHash(""); }
+  if(location.hash==="#signup") setHash("");   // 旧的注册链接，当登录页打开
+  if(location.hash==="#staff"){ setHash(""); wantStaff = true; }
+  if(location.hash==="#client"){ setHash(""); wantClient = true; }
+  const m = location.hash.match(/^#c-([a-z0-9-]+)$/i);
+  if(sb()) return routeSB(m);
+  if(m){
+    const c = state.clients.find(x=>x.token===m[1]);
+    if(c){ role="client"; me=c.id; return go({name:"closet", id:c.id, tab:"items"}); }
+    return badLink();
+  }
+  if(role!=="stella") go({name:"login"});
+}
+var wantStaff = false;   // 从官网「顾问入口」来：直接弹顾问登录
+var wantClient = false;  // 从官网「顾客入口」来：就算这台手机登录着顾问账号，也按顾客进（Stella 12-02：登录顾问后进不去顾客）
+function start(){ ready = true; route(); addEventListener("hashchange", route); }
+function loading(msg){ $app.innerHTML = `<div class="brand gut"><div class="logo">color muse</div></div><p class="empty gut">${msg}</p>`; }
+
+/* 官网版：#c-口令 = 客人；不然看 Stella 有没有登录（登录后从首页转过来，网址里带着登录信息） */
+function sbAuth(){
+  if(!store.sb) store.sb = supabase.createClient(SB_URL, SB_ANON, { auth:{ flowType:"implicit", detectSessionInUrl:true, persistSession:true } });
+  return store.sb;
+}
+async function routeSB(m){
+  loading("正在打开…");
+  try{
+    store.token = null; asClient = false;
+    const { data } = await sbAuth().auth.getSession();
+    /* 用专属口令打开过：这台手机记住口令，以后直接打开 /closet/app/ 就进自己的衣橱（Stella 12-02「每次不用登录」）。登录了账号的优先用账号 */
+    const asGuest = wantClient; wantClient = false;
+    if(pendingEdit() && !m && !asGuest) wantStaff = true;   // 一键修改链接只给顾问用
+    if(!m && (asGuest || !data.session) && !wantStaff && lsGet("closet_token")) m = [null, lsGet("closet_token"), "saved"];
+    if(m){
+      store.token = m[1];
+      await loadAll();
+      lsSet("closet_token", m[1]); setHash("");
+      role = "client"; asClient = true; me = state.clients[0].id;
+      go({name:"closet", id:me, tab:"items"}); resumeAI(); return takePendingAdd(client(me));
+    }
+    if(!data.session || asGuest){ role = null; go({name:"login"}); if(wantStaff){ wantStaff = false; staffLogin(); } return; }
+    await loadAll();
+    if(state.role==="client"){ lsSet("closet_edit", null); role = "client"; asClient = true; me = state.clients[0].id; go({name:"closet", id:me, tab:"items"}); resumeAI(); return takePendingAdd(client(me)); }
+    if(pendingAdd()){ lsSet("closet_add", null); toast("顾问账号不能直接加：打开客人衣橱，从商品库加"); }
+    role = "stella"; syncRecsFromLib(); go({name:"home"}); resumeAI(); takePendingEdit();
+  }catch(e){
+    if(e.code==="bad_token"){ lsSet("closet_token", null); if(m && m[2]==="saved"){ role = null; return go({name:"login"}); } return badLink(); }
+    if(e.code==="too_many_tries") return notice("试错太多次了，过 10 分钟再打开。");
+    if(e.code==="no_closet") return notice(`${esc(e.email||"这个账号")} 没有电子衣橱。<br>电子衣橱是 COLOR MUSE VIP 顾客专属，<br>请打开 Stella 发给你的专属链接。<br><br><button class="btn quiet" data-act="logout">退出这个账号</button>`, true);
+    if(e.code==="login_required"){ role = null; return go({name:"login"}); }
+    notice("资料打不开了，检查一下网络再刷新试试。");
+  }finally{ ready = true; }
+}
+/* 没有实时同步：切回这个页面时（离开超过 1 分钟）重新拉一次，顺便换新的照片临时链接 */
+let hiddenAt = 0;
+document.addEventListener("visibilitychange", async () => {
+  if(document.hidden){ hiddenAt = Date.now(); return; }
+  if(!sb() || !role || pending || Date.now()-hiddenAt < 60e3) return;
+  try{ await loadAll(); syncRecsFromLib(); refresh(); }catch(e){}
+});
+async function startSB(){
+  store = { kind:"sb", token:null, sb:null };
+  await new Promise((res, rej) => {
+    const sc = document.createElement("script");
+    sc.src = "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js";
+    sc.onload = res; sc.onerror = rej; document.head.appendChild(sc);
+  }).catch(() => notice("打不开，检查一下网络再刷新试试。"));
+  if(!window.supabase) return;
+  addEventListener("hashchange", () => route());
+  route();
+}
+async function startDB(dbApi){
+  store = { kind:"db", db:dbApi, assets: await claude.use("assets") };
+  claude.use("dictation").then(setupDictation);
+  const slow = setTimeout(() => { if(!ready) loading("网络有点慢，还在连…<br>一直打不开就关掉重新进。"); }, 10000);
+  dbApi.collection("clients").onSnapshot(snap => {
+    state.clients = snap.docs.map(d => normClient({ ...JSON.parse(JSON.stringify(d.data())), id:d.id })).sort(byNew);
+    if(snap.metadata.fromCache && !ready) return;
+    clearTimeout(slow);
+    ready ? refresh() : start();
+  }, () => { clearTimeout(slow); loading("资料打不开了，关掉页面重新进试试。"); });
+  dbApi.collection("library").onSnapshot(snap => {
+    state.library = snap.docs.map(d => { const x = { ...JSON.parse(JSON.stringify(d.data())), id:d.id, pics:[...(d.data().pics||[])] }; x.cat = fixCat(x); return x; }).sort(byNew);
+    if(ready) refresh();
+  }, () => {});
+}
+loading("正在打开…");
+(async () => {
+  const dbApi = window.claude && claude.use ? await claude.use("db") : null;
+  dbApi ? startDB(dbApi) : startSB();
+})();
+})();
+</script>
+
+</body></html>
